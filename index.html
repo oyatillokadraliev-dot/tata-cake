@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Тата — пекарня-кондитерская</title>
-<meta name="claude:search" content="Интерактивный рабочий прототип сайта пекарни-кондитерской «Тата» (Астрахань): выбор филиала, меню с наличием по точкам, корзина и оформление заказа, личный кабинет, блок «как добраться» с адресами и картами, и скрытая защищённая паролем админ-панель для управления меню, категориями и акциями.">
+<meta name="claude:search" content="Интерактивный рабочий прототип сайта пекарни-кондитерской «Тата» (Астрахань): выбор филиала, меню с категориями и наличием по точкам, корзина и оформление заказа, личный кабинет, блок «как добраться» с адресами и картами, адаптивная мобильная версия с меню-гамбургером, и скрытая защищённая паролем админ-панель для управления меню, категориями и акциями.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -20,12 +20,29 @@ h1,h2,.brand{font-family:'Comfortaa',sans-serif}
 .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 10px}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--cream)}
 header{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;max-width:1080px;margin:0 auto;flex-wrap:wrap}
-.brand{font-weight:700;font-size:22px;color:var(--clay);cursor:pointer;border:none;background:none}
-nav{display:flex;gap:4px;flex-wrap:wrap}
-nav button{background:none;border:none;font-weight:600;font-size:13px;color:var(--text);padding:8px 10px;border-radius:999px;cursor:pointer}
-nav button.active{background:var(--clay);color:var(--cream)}
-.pill{padding:8px 14px;border-radius:999px;border:2px solid var(--clay);color:var(--clay);background:none;font-weight:700;font-size:12px;cursor:pointer}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;max-width:1080px;margin:0 auto;flex-wrap:nowrap}
+.hd-left{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.brand{font-weight:700;font-size:21px;color:var(--clay);cursor:pointer;border:none;background:none;white-space:nowrap}
+.hamburger{display:none;background:none;border:none;font-size:22px;color:var(--clay);cursor:pointer;padding:2px 6px}
+nav.desktop-nav{display:flex;gap:2px;flex-wrap:nowrap}
+nav.desktop-nav button{background:none;border:none;font-weight:600;font-size:13px;color:var(--text);padding:8px 9px;border-radius:999px;cursor:pointer;white-space:nowrap}
+nav.desktop-nav button.active{background:var(--clay);color:var(--cream)}
+.mobile-nav{display:none;flex-direction:column;background:var(--card);border-bottom:1px solid var(--line);padding:6px 20px}
+.mobile-nav button{text-align:left;background:none;border:none;padding:13px 2px;font-weight:600;font-size:15px;color:var(--text);border-bottom:1px solid var(--line);cursor:pointer}
+.mobile-nav button:last-child{border-bottom:none}
+.hd-right{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.call-btn{padding:9px 14px;border-radius:999px;background:var(--clay);color:var(--cream);font-weight:700;font-size:12.5px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.pill{padding:8px 12px;border-radius:999px;border:2px solid var(--clay);color:var(--clay);background:none;font-weight:700;font-size:11.5px;cursor:pointer;white-space:nowrap}
+.cart-btn{padding:8px 12px;border-radius:999px;border:2px solid var(--clay);color:var(--clay);background:none;font-weight:700;font-size:12.5px;cursor:pointer;white-space:nowrap}
+@media (max-width:740px){
+ .desktop-nav{display:none}
+ .hamburger{display:inline-flex}
+ .call-btn .call-txt{display:none}
+ .call-btn{padding:10px;width:38px;height:38px;justify-content:center}
+ .pill{padding:7px 9px;font-size:10.5px}
+ .cart-btn{padding:7px 9px;font-size:11.5px}
+ .brand{font-size:19px}
+}
 .btn{padding:12px 22px;border-radius:999px;border:none;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .btn-p{background:var(--clay);color:var(--cream)}
 .btn-o{background:none;border:2px solid var(--clay);color:var(--clay)}
@@ -36,30 +53,42 @@ label{font-weight:600;font-size:12px;display:block;margin-bottom:4px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;padding:0 8px 8px}
 td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:middle}
-.ph{aspect-ratio:4/3;background:var(--line);border-radius:12px}
+.ph{aspect-ratio:4/3;background:var(--line);border-radius:14px}
 .sw{width:36px;height:20px;border-radius:999px;border:none;cursor:pointer;position:relative;flex-shrink:0}
 .dot{position:absolute;top:2px;width:16px;height:16px;border-radius:999px;background:var(--cream)}
-.banner{background:var(--clay);color:var(--cream);border-radius:18px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+.banner{background:var(--clay);color:var(--cream);border-radius:20px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 20px}
 .msglinks{display:flex;gap:16px;flex-wrap:wrap;font-weight:600;font-size:14px}
 .admin-tiny{display:block;text-align:center;font-size:10px;color:var(--muted);opacity:.3;text-decoration:none;padding:14px 0 2px;background:none;border:none;cursor:pointer;width:100%}
 .admin-tiny:hover{opacity:.7}
 .err{color:#b23b3b;font-size:13px;margin-top:6px}
+.catscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:22px;-webkit-overflow-scrolling:touch}
+.catchip{flex-shrink:0;padding:10px 18px;border-radius:999px;border:2px solid var(--line);font-weight:600;font-size:13px;background:var(--card);cursor:pointer;white-space:nowrap}
+.catchip.active{background:var(--clay);border-color:var(--clay);color:var(--cream)}
+.plusbtn{width:32px;height:32px;border-radius:999px;border:none;background:var(--clay);color:var(--cream);font-weight:700;font-size:17px;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+.prodname{font-weight:700;margin-bottom:2px;font-size:15px}
+.prodmeta{font-size:12.5px;color:var(--muted);margin-bottom:12px}
 </style>
 </head>
 <body>
-<header><div class="hd">
-<button class="brand" onclick="go('home')">Тата</button>
-<nav id="nav"></nav>
-<div style="display:flex;gap:8px;align-items:center">
-<a class="btn btn-p" style="padding:8px 14px;font-size:13px" href="tel:+79960942162">📞 +7 996 094-21-62</a>
-<button class="pill" onclick="go('home')" id="filialBtn"></button>
-<button class="btn btn-o" style="padding:8px 14px" onclick="go('checkout')">Корзина (<span id="cartCount">0</span>)</button>
+<header>
+<div class="hd">
+ <div class="hd-left">
+  <button class="hamburger" id="hamBtn" onclick="toggleMenu()">☰</button>
+  <button class="brand" onclick="go('home')">Тата</button>
+ </div>
+ <nav class="desktop-nav" id="nav"></nav>
+ <div class="hd-right">
+  <a class="call-btn" href="tel:+79960942162">📞 <span class="call-txt">+7 996 094-21-62</span></a>
+  <button class="pill" onclick="go('home')" id="filialBtn"></button>
+  <button class="cart-btn" onclick="go('checkout')">🛒 <span id="cartCount">0</span></button>
+ </div>
 </div>
-</div></header>
+<div class="mobile-nav" id="mobileNav"></div>
+</header>
 <div class="wrap" id="app"></div>
 <script>
-let filial=null,cart=[],products=null,categories=null,promos=null,placed=false,editingId=null,editingPromoId=null,adminAuthed=false;
+let filial=null,cart=[],products=null,categories=null,promos=null,placed=false,editingId=null,editingPromoId=null,adminAuthed=false,menuCat='all';
 const ADMIN_PASS='tata2026';
 try{ filial=localStorage.getItem('tata_filial'); }catch(e){}
 try{ cart=JSON.parse(localStorage.getItem('tata_cart')||'[]'); }catch(e){}
@@ -80,7 +109,9 @@ if(!promos) promos=[
 ];
 let view='home';
 function save(){ try{ localStorage.setItem('tata_filial',filial||''); localStorage.setItem('tata_cart',JSON.stringify(cart)); localStorage.setItem('tata_products',JSON.stringify(products)); localStorage.setItem('tata_categories',JSON.stringify(categories)); localStorage.setItem('tata_promos',JSON.stringify(promos)); }catch(e){} }
-function go(v){ view=v; render(); window.scrollTo(0,0); }
+function closeMenu(){ const m=document.getElementById('mobileNav'); if(m) m.style.display='none'; }
+function toggleMenu(){ const m=document.getElementById('mobileNav'); if(!m) return; m.style.display = (m.style.display==='flex') ? 'none' : 'flex'; }
+function go(v){ view=v; closeMenu(); render(); window.scrollTo(0,0); }
 function setFilial(f){ filial=f; save(); go('menu'); }
 function addToCart(id){ const l=cart.find(c=>c.id===id); if(l) l.qty++; else cart.push({id,qty:1}); save(); render(); }
 function changeQty(id,d){ const l=cart.find(c=>c.id===id); if(!l) return; l.qty+=d; if(l.qty<=0) cart=cart.filter(c=>c.id!==id); save(); render(); }
@@ -90,6 +121,7 @@ function newOrder(){ placed=false; go('home'); }
 function cartTotal(){ return cart.reduce((s,l)=>{const p=products.find(p=>p.id===l.id); return s+(p?p.price*l.qty:0);},0); }
 function cartCount(){ return cart.reduce((s,l)=>s+l.qty,0); }
 function nf(n){ return n.toLocaleString('ru-RU')+' ₽'; }
+function setMenuCat(c){ menuCat=c; render(); }
 
 function adminLogin(){
  const v=document.getElementById('adminPassInput').value;
@@ -139,7 +171,8 @@ function deletePromo(id){ promos=promos.filter(p=>p.id!==id); save(); render(); 
 function renderNav(){
  const items=[['home','Главная'],['menu','Меню'],['about','О нас'],['cabinet','Кабинет']];
  document.getElementById('nav').innerHTML=items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join('');
- document.getElementById('filialBtn').textContent=filial?('Филиал: '+(filial==='f1'?'№1':'№2')):'Выбрать филиал';
+ document.getElementById('mobileNav').innerHTML=items.map(([v,l])=>`<button onclick="go('${v}')">${l}</button>`).join('');
+ document.getElementById('filialBtn').textContent=filial?('Фил. '+(filial==='f1'?'№1':'№2')):'Филиал';
  document.getElementById('cartCount').textContent=cartCount();
 }
 
@@ -172,17 +205,20 @@ function viewMenu(){
   return `<div class="banner"><div><div style="font-weight:700;font-size:18px;margin-bottom:4px">Сначала выберите филиал</div><div style="font-size:14px;opacity:.9">Чтобы показать актуальное меню и наличие</div></div>
   <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="background:var(--cream);color:var(--clay)" onclick="setFilial('f1')">Филиал №1</button><button class="btn" style="background:var(--cream);color:var(--clay)" onclick="setFilial('f2')">Филиал №2</button></div></div>`;
  }
- const cards=products.map(p=>{
+ const cats=['all',...categories];
+ const chips=cats.map(c=>`<button class="catchip ${menuCat===c?'active':''}" onclick="setMenuCat('${c}')">${c==='all'?'Все':c}</button>`).join('');
+ const list = menuCat==='all' ? products : products.filter(p=>p.cat===menuCat);
+ const cards=list.map(p=>{
   const ok=p.a[filial];
   return `<div class="card" style="${ok?'':'opacity:.55'}">
    <div class="ph" style="margin-bottom:12px"></div>
-   <div style="font-weight:700;margin-bottom:4px">${p.name}</div>
-   <div style="font-size:13px;color:var(--muted);margin-bottom:12px">${p.cat} · ${p.w}</div>
-   ${ok?`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">${nf(p.price)}</div><button class="btn btn-p" style="padding:8px 16px;font-size:13px" onclick="addToCart(${p.id})">Добавить</button></div>`
+   <div class="prodname">${p.name}</div>
+   <div class="prodmeta">${p.cat} · ${p.w}</div>
+   ${ok?`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">${nf(p.price)}</div><button class="plusbtn" onclick="addToCart(${p.id})" aria-label="Добавить">+</button></div>`
        :`<div style="font-weight:700;color:var(--clay);font-size:13px">Временно нет в наличии</div>`}
   </div>`;
  }).join('');
- return `<h1 style="font-size:30px;margin-bottom:18px">Меню · Филиал ${filial==='f1'?'№1':'№2'}</h1><div class="grid">${cards}</div>`;
+ return `<h1 style="font-size:30px;margin-bottom:16px">Меню · Филиал ${filial==='f1'?'№1':'№2'}</h1><div class="catscroll">${chips}</div><div class="grid">${cards}</div>`;
 }
 
 function viewAbout(){
