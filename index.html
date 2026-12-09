@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Тата — пекарня-кондитерская</title>
+<meta name="claude:search" content="Интерактивный рабочий прототип сайта пекарни-кондитерской «Тата» (Астрахань): выбор филиала, меню с наличием по точкам, корзина и оформление заказа, личный кабинет, блок «как добраться» с адресами и картами, и скрытая защищённая паролем админ-панель для управления меню, категориями и акциями.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--clay:#A25233;--cream:#F8EFE0;--card:#FBF5EA;--line:#EFDCC4;--text:#3A2317;--muted:#6b4a36;color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--cream:#2A1D14;--card:#3A2A1C;--line:#53402C;--text:#F3E6D6;--muted:#CBB49B}}
+:root[data-theme="dark"]{--cream:#2A1D14;--card:#3A2A1C;--line:#53402C;--text:#F3E6D6;--muted:#CBB49B}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:'Nunito Sans',sans-serif;background:var(--cream);color:var(--text);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+a{color:var(--clay)}
+h1,h2,.brand{font-family:'Comfortaa',sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 10px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--cream)}
+header{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;max-width:1080px;margin:0 auto;flex-wrap:wrap}
+.brand{font-weight:700;font-size:22px;color:var(--clay);cursor:pointer;border:none;background:none}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav button{background:none;border:none;font-weight:600;font-size:13px;color:var(--text);padding:8px 10px;border-radius:999px;cursor:pointer}
+nav button.active{background:var(--clay);color:var(--cream)}
+.pill{padding:8px 14px;border-radius:999px;border:2px solid var(--clay);color:var(--clay);background:none;font-weight:700;font-size:12px;cursor:pointer}
+.btn{padding:12px 22px;border-radius:999px;border:none;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn-p{background:var(--clay);color:var(--cream)}
+.btn-o{background:none;border:2px solid var(--clay);color:var(--clay)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+input,select{width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--text);font-family:inherit;font-size:14px}
+label{font-weight:600;font-size:12px;display:block;margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;padding:0 8px 8px}
+td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:middle}
+.ph{aspect-ratio:4/3;background:var(--line);border-radius:12px}
+.sw{width:36px;height:20px;border-radius:999px;border:none;cursor:pointer;position:relative;flex-shrink:0}
+.dot{position:absolute;top:2px;width:16px;height:16px;border-radius:999px;background:var(--cream)}
+.banner{background:var(--clay);color:var(--cream);border-radius:18px;padding:22px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px}
+footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 20px}
+.msglinks{display:flex;gap:16px;flex-wrap:wrap;font-weight:600;font-size:14px}
+.admin-tiny{display:block;text-align:center;font-size:10px;color:var(--muted);opacity:.3;text-decoration:none;padding:14px 0 2px;background:none;border:none;cursor:pointer;width:100%}
+.admin-tiny:hover{opacity:.7}
+.err{color:#b23b3b;font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<header><div class="hd">
+<button class="brand" onclick="go('home')">Тата</button>
+<nav id="nav"></nav>
+<div style="display:flex;gap:8px;align-items:center">
+<a class="btn btn-p" style="padding:8px 14px;font-size:13px" href="tel:+79960942162">📞 +7 996 094-21-62</a>
+<button class="pill" onclick="go('home')" id="filialBtn"></button>
+<button class="btn btn-o" style="padding:8px 14px" onclick="go('checkout')">Корзина (<span id="cartCount">0</span>)</button>
+</div>
+</div></header>
+<div class="wrap" id="app"></div>
+<script>
+let filial=null,cart=[],products=null,categories=null,promos=null,placed=false,editingId=null,editingPromoId=null,adminAuthed=false;
+const ADMIN_PASS='tata2026';
+try{ filial=localStorage.getItem('tata_filial'); }catch(e){}
+try{ cart=JSON.parse(localStorage.getItem('tata_cart')||'[]'); }catch(e){}
+try{ const p=localStorage.getItem('tata_products'); if(p) products=JSON.parse(p); }catch(e){}
+try{ const c=localStorage.getItem('tata_categories'); if(c) categories=JSON.parse(c); }catch(e){}
+try{ const pr=localStorage.getItem('tata_promos'); if(pr) promos=JSON.parse(pr); }catch(e){}
+try{ adminAuthed = sessionStorage.getItem('tata_admin')==='1'; }catch(e){}
+if(!categories) categories=['Торты','Десерты','Выпечка'];
+if(!products) products=[
+ {id:1,name:'Торт «Медовик»',cat:'Торты',price:1450,w:'900 г',a:{f1:true,f2:true}},
+ {id:2,name:'Торт «Наполеон»',cat:'Торты',price:1300,w:'1000 г',a:{f1:false,f2:true}},
+ {id:3,name:'Капкейк ванильный',cat:'Десерты',price:180,w:'80 г',a:{f1:true,f2:true}},
+ {id:4,name:'Круассан с миндалём',cat:'Выпечка',price:220,w:'90 г',a:{f1:true,f2:false}},
+];
+if(!promos) promos=[
+ {id:1,title:'Скидка 10% на первый заказ',desc:'Действует в личном кабинете'},
+ {id:2,title:'Кешбэк 5% с каждой покупки',desc:'Списывайте баллы до 100% заказа'},
+];
+let view='home';
+function save(){ try{ localStorage.setItem('tata_filial',filial||''); localStorage.setItem('tata_cart',JSON.stringify(cart)); localStorage.setItem('tata_products',JSON.stringify(products)); localStorage.setItem('tata_categories',JSON.stringify(categories)); localStorage.setItem('tata_promos',JSON.stringify(promos)); }catch(e){} }
+function go(v){ view=v; render(); window.scrollTo(0,0); }
+function setFilial(f){ filial=f; save(); go('menu'); }
+function addToCart(id){ const l=cart.find(c=>c.id===id); if(l) l.qty++; else cart.push({id,qty:1}); save(); render(); }
+function changeQty(id,d){ const l=cart.find(c=>c.id===id); if(!l) return; l.qty+=d; if(l.qty<=0) cart=cart.filter(c=>c.id!==id); save(); render(); }
+function toggleAvail(id,f){ const p=products.find(p=>p.id===id); p.a[f]=!p.a[f]; save(); render(); }
+function placeOrder(){ cart=[]; placed=true; save(); render(); }
+function newOrder(){ placed=false; go('home'); }
+function cartTotal(){ return cart.reduce((s,l)=>{const p=products.find(p=>p.id===l.id); return s+(p?p.price*l.qty:0);},0); }
+function cartCount(){ return cart.reduce((s,l)=>s+l.qty,0); }
+function nf(n){ return n.toLocaleString('ru-RU')+' ₽'; }
+
+function adminLogin(){
+ const v=document.getElementById('adminPassInput').value;
+ if(v===ADMIN_PASS){ adminAuthed=true; try{sessionStorage.setItem('tata_admin','1');}catch(e){} render(); }
+ else { document.getElementById('adminErr').style.display='block'; }
+}
+function adminLogout(){ adminAuthed=false; try{sessionStorage.removeItem('tata_admin');}catch(e){} go('home'); }
+function addCategory(){ const v=document.getElementById('newCatInput').value.trim(); if(!v) return; if(!categories.includes(v)) categories.push(v); save(); render(); }
+function addProduct(){
+ const name=document.getElementById('newName').value.trim();
+ const cat=document.getElementById('newCat').value;
+ const price=parseInt(document.getElementById('newPrice').value)||0;
+ const w=document.getElementById('newW').value.trim();
+ if(!name||!price) return;
+ const id=Math.max(0,...products.map(p=>p.id))+1;
+ products.push({id,name,cat,price,w,a:{f1:true,f2:true}});
+ save(); render();
+}
+function startEdit(id){ editingId=id; render(); }
+function cancelEdit(){ editingId=null; render(); }
+function saveEdit(id){
+ const p=products.find(p=>p.id===id);
+ p.name=document.getElementById('e-name-'+id).value;
+ p.cat=document.getElementById('e-cat-'+id).value;
+ p.price=parseInt(document.getElementById('e-price-'+id).value)||p.price;
+ p.w=document.getElementById('e-w-'+id).value;
+ editingId=null; save(); render();
+}
+function deleteProduct(id){ products=products.filter(p=>p.id!==id); save(); render(); }
+function addPromo(){
+ const title=document.getElementById('newPromoTitle').value.trim();
+ const desc=document.getElementById('newPromoDesc').value.trim();
+ if(!title) return;
+ const id=Math.max(0,...promos.map(p=>p.id))+1;
+ promos.push({id,title,desc}); save(); render();
+}
+function startEditPromo(id){ editingPromoId=id; render(); }
+function cancelEditPromo(){ editingPromoId=null; render(); }
+function saveEditPromo(id){
+ const p=promos.find(p=>p.id===id);
+ p.title=document.getElementById('ep-title-'+id).value;
+ p.desc=document.getElementById('ep-desc-'+id).value;
+ editingPromoId=null; save(); render();
+}
+function deletePromo(id){ promos=promos.filter(p=>p.id!==id); save(); render(); }
+
+function renderNav(){
+ const items=[['home','Главная'],['menu','Меню'],['about','О нас'],['cabinet','Кабинет']];
+ document.getElementById('nav').innerHTML=items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join('');
+ document.getElementById('filialBtn').textContent=filial?('Филиал: '+(filial==='f1'?'№1':'№2')):'Выбрать филиал';
+ document.getElementById('cartCount').textContent=cartCount();
+}
+
+function promosBlock(){
+ return `<h2 style="font-size:24px">Акции</h2><div class="grid">${promos.map(p=>`<div class="card"><div style="font-weight:700;margin-bottom:6px">${p.title}</div><div style="font-size:13px;color:var(--muted)">${p.desc}</div></div>`).join('')}</div>`;
+}
+
+function viewHome(){
+ return `
+ <section style="display:flex;align-items:center;gap:40px;flex-wrap:wrap;padding:10px 0 28px">
+  <div style="flex:1;min-width:280px">
+   <h1 style="font-size:40px;margin:0 0 16px">Пекарня — кондитерская Тата</h1>
+   <p style="font-size:16px;line-height:1.6;color:var(--muted);max-width:440px;margin:0 0 24px">Торты, десерты и выпечка на заказ в Астрахани. Выберите филиал — и смотрите меню с актуальным наличием.</p>
+   <button class="btn btn-p" onclick="go('menu')">Смотреть меню</button>
+  </div>
+  <div class="ph" style="flex:1;min-width:280px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-weight:600">Фото витрины</div>
+ </section>
+ ${promosBlock()}
+ <div class="banner" style="margin-top:24px">
+  <div><div style="font-weight:700;font-size:18px;margin-bottom:4px">Выберите филиал</div><div style="font-size:14px;opacity:.9">Наличие некоторых блюд отличается на точках</div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap">
+   <button class="btn" style="background:var(--cream);color:var(--clay)" onclick="setFilial('f1')">Филиал №1</button>
+   <button class="btn" style="background:var(--cream);color:var(--clay)" onclick="setFilial('f2')">Филиал №2</button>
+  </div>
+ </div>`;
+}
+
+function viewMenu(){
+ if(!filial){
+  return `<div class="banner"><div><div style="font-weight:700;font-size:18px;margin-bottom:4px">Сначала выберите филиал</div><div style="font-size:14px;opacity:.9">Чтобы показать актуальное меню и наличие</div></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" style="background:var(--cream);color:var(--clay)" onclick="setFilial('f1')">Филиал №1</button><button class="btn" style="background:var(--cream);color:var(--clay)" onclick="setFilial('f2')">Филиал №2</button></div></div>`;
+ }
+ const cards=products.map(p=>{
+  const ok=p.a[filial];
+  return `<div class="card" style="${ok?'':'opacity:.55'}">
+   <div class="ph" style="margin-bottom:12px"></div>
+   <div style="font-weight:700;margin-bottom:4px">${p.name}</div>
+   <div style="font-size:13px;color:var(--muted);margin-bottom:12px">${p.cat} · ${p.w}</div>
+   ${ok?`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">${nf(p.price)}</div><button class="btn btn-p" style="padding:8px 16px;font-size:13px" onclick="addToCart(${p.id})">Добавить</button></div>`
+       :`<div style="font-weight:700;color:var(--clay);font-size:13px">Временно нет в наличии</div>`}
+  </div>`;
+ }).join('');
+ return `<h1 style="font-size:30px;margin-bottom:18px">Меню · Филиал ${filial==='f1'?'№1':'№2'}</h1><div class="grid">${cards}</div>`;
+}
+
+function viewAbout(){
+ return `<h1 style="font-size:30px">О нас</h1>
+ <p style="font-size:15px;line-height:1.7;max-width:640px;color:var(--muted)">Тата — пекарня-кондитерская в Астрахани. Печём торты, десерты и выпечку каждый день из свежих продуктов. Два филиала — выбирайте удобный.</p>`;
+}
+
+function viewCabinet(){
+ return `<h1 style="font-size:30px;margin-bottom:18px">Личный кабинет</h1>
+ <div class="banner"><div><div style="font-weight:700;font-size:17px">Анна · +7 996 094-21-62</div><div style="font-size:13px;opacity:.9">История заказов и бонусы</div></div>
+ <div style="background:var(--cream);color:var(--clay);border-radius:14px;padding:10px 18px;text-align:center"><div style="font-size:11px;font-weight:600">Баллы</div><div style="font-size:20px;font-weight:700">320 ₽</div></div></div>
+ <div class="card" style="margin-bottom:12px"><div style="font-weight:700">Заказ №1042 · Филиал №1</div><div style="font-size:13px;color:var(--muted)">28 ноября · 1 810 ₽ · Выполнен</div></div>
+ <div class="card"><div style="font-weight:700">Заказ №1038 · Филиал №2</div><div style="font-size:13px;color:var(--muted)">15 ноября · 1 300 ₽ · Выполнен</div></div>`;
+}
+
+function viewCheckout(){
+ if(placed) return `<div class="card" style="text-align:center;padding:40px"><div style="font-size:22px;font-weight:700;margin-bottom:10px">Заказ оформлен!</div><div style="color:var(--muted);margin-bottom:20px">Мы свяжемся с вами для подтверждения.</div><button class="btn btn-p" onclick="newOrder()">На главную</button></div>`;
+ if(cart.length===0) return `<div class="card" style="text-align:center;padding:40px"><div style="font-weight:700;margin-bottom:10px">Корзина пуста</div><button class="btn btn-p" onclick="go('menu')">Перейти в меню</button></div>`;
+ const lines=cart.map(l=>{const p=products.find(p=>p.id===l.id);
+  return `<div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;margin-bottom:10px"><span>${p.name} ×${l.qty}</span>
+  <span style="display:flex;align-items:center;gap:8px"><button class="btn btn-o" style="padding:2px 9px;font-size:13px" onclick="changeQty(${p.id},-1)">–</button>${nf(p.price*l.qty)}<button class="btn btn-o" style="padding:2px 9px;font-size:13px" onclick="changeQty(${p.id},1)">+</button></span></div>`;
+ }).join('');
+ return `<h1 style="font-size:30px;margin-bottom:18px">Оформление заказа</h1>
+ <div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start">
+  <div class="card" style="flex:2;min-width:300px">
+   <div style="font-weight:700;margin-bottom:14px">Получение и оплата</div>
+   <label>Имя</label><input placeholder="Как к вам обращаться" style="margin-bottom:12px">
+   <label>Телефон</label><input placeholder="+7 ___ ___-__-__" style="margin-bottom:12px">
+   <label>Способ</label>
+   <div style="display:flex;gap:8px;margin-bottom:12px"><button class="btn btn-p" style="font-size:13px;padding:8px 14px">Доставка</button><button class="btn btn-o" style="font-size:13px;padding:8px 14px">Самовывоз</button></div>
+   <label>Оплата</label>
+   <div style="display:flex;gap:8px"><button class="btn btn-p" style="font-size:13px;padding:8px 14px">Онлайн (ЮKassa)</button><button class="btn btn-o" style="font-size:13px;padding:8px 14px">При получении</button></div>
+  </div>
+  <div class="card" style="flex:1;min-width:260px">
+   <div style="font-weight:700;margin-bottom:14px">Ваш заказ · ${filial?('Филиал '+(filial==='f1'?'№1':'№2')):'—'}</div>
+   ${lines}
+   <div style="border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;font-weight:700;font-size:17px;margin-bottom:16px"><span>Итого</span><span>${nf(cartTotal())}</span></div>
+   <button class="btn btn-p" style="width:100%" onclick="placeOrder()">Оформить заказ</button>
+  </div>
+ </div>`;
+}
+
+function viewAdmin(){
+ if(!adminAuthed){
+  return `<div class="card" style="max-width:340px;margin:40px auto;text-align:center">
+   <div style="font-weight:700;margin-bottom:14px">Вход в админ-панель</div>
+   <label>Пароль</label><input id="adminPassInput" type="password" style="margin-bottom:12px">
+   <button class="btn btn-p" style="width:100%" onclick="adminLogin()">Войти</button>
+   <div class="err" id="adminErr" style="display:none">Неверный пароль</div>
+  </div>`;
+ }
+ const catOptions=categories.map(c=>`<option value="${c}">${c}</option>`).join('');
+ const rows=products.map(p=>{
+  if(editingId===p.id){
+   return `<tr><td colspan="6"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;padding:8px 0">
+    <div style="flex:2;min-width:140px"><label>Название</label><input id="e-name-${p.id}" value="${p.name}"></div>
+    <div style="flex:1;min-width:120px"><label>Категория</label><select id="e-cat-${p.id}">${categories.map(c=>`<option value="${c}" ${c===p.cat?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div style="flex:1;min-width:90px"><label>Цена</label><input id="e-price-${p.id}" type="number" value="${p.price}"></div>
+    <div style="flex:1;min-width:90px"><label>Вес</label><input id="e-w-${p.id}" value="${p.w}"></div>
+    <button class="btn btn-p" style="font-size:13px" onclick="saveEdit(${p.id})">Сохранить</button>
+    <button class="btn btn-o" style="font-size:13px" onclick="cancelEdit()">Отмена</button>
+   </div></td></tr>`;
+  }
+  return `<tr><td style="font-weight:700">${p.name}</td><td style="color:var(--muted)">${p.cat}</td><td>${nf(p.price)}</td>
+  <td style="text-align:center"><button class="sw" style="background:${p.a.f1?'var(--clay)':'var(--line)'}" onclick="toggleAvail(${p.id},'f1')"><div class="dot" style="${p.a.f1?'right:2px':'left:2px'}"></div></button></td>
+  <td style="text-align:center"><button class="sw" style="background:${p.a.f2?'var(--clay)':'var(--line)'}" onclick="toggleAvail(${p.id},'f2')"><div class="dot" style="${p.a.f2?'right:2px':'left:2px'}"></div></button></td>
+  <td><div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn btn-o" style="padding:5px 10px;font-size:12px" onclick="startEdit(${p.id})">✎</button><button class="btn btn-o" style="padding:5px 10px;font-size:12px" onclick="deleteProduct(${p.id})">🗑</button></div></td></tr>`;
+ }).join('');
+ const promoRows=promos.map(p=>{
+  if(editingPromoId===p.id){
+   return `<div class="card" style="margin-bottom:10px">
+   <label>Заголовок</label><input id="ep-title-${p.id}" value="${p.title}" style="margin-bottom:8px">
+   <label>Описание</label><input id="ep-desc-${p.id}" value="${p.desc}" style="margin-bottom:10px">
+   <button class="btn btn-p" style="font-size:13px" onclick="saveEditPromo(${p.id})">Сохранить</button>
+   <button class="btn btn-o" style="font-size:13px" onclick="cancelEditPromo()">Отмена</button>
+   </div>`;
+  }
+  return `<div class="card" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+  <div><div style="font-weight:700">${p.title}</div><div style="font-size:13px;color:var(--muted)">${p.desc}</div></div>
+  <div style="display:flex;gap:6px"><button class="btn btn-o" style="padding:5px 10px;font-size:12px" onclick="startEditPromo(${p.id})">✎</button><button class="btn btn-o" style="padding:5px 10px;font-size:12px" onclick="deletePromo(${p.id})">🗑</button></div>
+  </div>`;
+ }).join('');
+ return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h1 style="font-size:28px;margin:0">Админ-панель</h1><button class="btn btn-o" style="font-size:12px;padding:6px 12px" onclick="adminLogout()">Выйти</button></div>
+ <p style="font-size:12px;color:var(--muted);margin-bottom:20px">Демо-пароль для прототипа; на реальном сайте будет полноценная защищённая авторизация администратора.</p>
+
+ <div class="card" style="margin-bottom:22px">
+  <div style="font-weight:700;margin-bottom:12px">Категории</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">${categories.map(c=>`<span class="pill" style="cursor:default">${c}</span>`).join('')}</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="newCatInput" placeholder="Новая категория" style="max-width:220px"><button class="btn btn-p" style="font-size:13px" onclick="addCategory()">+ Добавить</button></div>
+ </div>
+
+ <div class="card" style="margin-bottom:22px">
+  <div style="font-weight:700;margin-bottom:12px">Блюда</div>
+  <table><thead><tr><th>Название</th><th>Категория</th><th>Цена</th><th style="text-align:center">Фил. №1</th><th style="text-align:center">Фил. №2</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+  <div style="font-weight:700;margin:18px 0 10px">Добавить блюдо</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
+   <div style="flex:2;min-width:140px"><label>Название</label><input id="newName"></div>
+   <div style="flex:1;min-width:120px"><label>Категория</label><select id="newCat">${catOptions}</select></div>
+   <div style="flex:1;min-width:90px"><label>Цена</label><input id="newPrice" type="number"></div>
+   <div style="flex:1;min-width:90px"><label>Вес</label><input id="newW" placeholder="900 г"></div>
+   <button class="btn btn-p" style="font-size:13px" onclick="addProduct()">+ Добавить</button>
+  </div>
+ </div>
+
+ <div class="card">
+  <div style="font-weight:700;margin-bottom:12px">Акции</div>
+  ${promoRows}
+  <div style="font-weight:700;margin:14px 0 10px">Добавить акцию</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+   <input id="newPromoTitle" placeholder="Заголовок" style="flex:1;min-width:160px">
+   <input id="newPromoDesc" placeholder="Описание" style="flex:1;min-width:160px">
+   <button class="btn btn-p" style="font-size:13px" onclick="addPromo()">+ Добавить</button>
+  </div>
+ </div>`;
+}
+
+function renderFooter(){
+ return `<footer>
+ <h2 style="font-size:22px;margin:0 0 16px">Как до нас добраться</h2>
+ <div class="grid" style="margin-bottom:24px">
+  <div class="card">
+   <div style="font-weight:700;margin-bottom:6px">Филиал №1</div>
+   <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Жилая улица, 8в, 1 этаж, Астрахань</div>
+   <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Ежедневно 08:00–21:00</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn btn-o" style="font-size:12px;padding:8px 14px" href="https://2gis.ru/astrakhan/firm/70000001113961966" target="_blank" rel="noopener">2ГИС</a>
+    <a class="btn btn-o" style="font-size:12px;padding:8px 14px" href="https://yandex.ru/maps/?pt=48.090914,46.403137&z=17&l=map" target="_blank" rel="noopener">Яндекс.Карты</a>
+   </div>
+  </div>
+  <div class="card">
+   <div style="font-weight:700;margin-bottom:6px">Филиал №2</div>
+   <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Улица Софьи Перовской, 111а/3, Астрахань</div>
+   <div style="font-size:13px;color:var(--muted);margin-bottom:14px">Ежедневно 08:00–21:00</div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn btn-o" style="font-size:12px;padding:8px 14px" href="https://2gis.ru/astrakhan/firm/70000001115129423" target="_blank" rel="noopener">2ГИС</a>
+    <a class="btn btn-o" style="font-size:12px;padding:8px 14px" href="https://yandex.ru/maps/?pt=48.07991,46.349017&z=17&l=map" target="_blank" rel="noopener">Яндекс.Карты</a>
+   </div>
+  </div>
+ </div>
+ <div class="msglinks">
+  <a href="https://wa.me/79960942162" target="_blank" rel="noopener">WhatsApp</a>
+  <a href="https://t.me/+79960942162" target="_blank" rel="noopener">Telegram</a>
+  <a href="#">VK</a>
+  <a href="#">Max</a>
+  <a href="https://www.instagram.com/tata.cake.ast" target="_blank" rel="noopener">Instagram</a>
+ </div>
+ <button class="admin-tiny" onclick="go('admin')" aria-label="Админ-панель">•</button>
+ </footer>`;
+}
+
+function render(){
+ renderNav();
+ const v={home:viewHome,menu:viewMenu,about:viewAbout,cabinet:viewCabinet,checkout:viewCheckout,admin:viewAdmin}[view] || viewHome;
+ document.getElementById('app').innerHTML = v() + renderFooter();
+}
+render();
+</script>
+</body>
+</html>
