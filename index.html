@@ -23,7 +23,7 @@ header{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:1px
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;max-width:1080px;margin:0 auto;flex-wrap:nowrap}
 .hd-left{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .brand{font-weight:700;font-size:21px;color:var(--clay);cursor:pointer;border:none;background:none;white-space:nowrap}
-.hamburger{background:none;border:none;font-size:22px;color:var(--clay);cursor:pointer;padding:2px 6px}
+.hamburger{display:none;background:none;border:none;font-size:22px;color:var(--clay);cursor:pointer;padding:2px 6px}
 nav.desktop-nav{display:flex;gap:2px;flex-wrap:nowrap}
 nav.desktop-nav button{background:none;border:none;font-weight:600;font-size:13px;color:var(--text);padding:8px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
 nav.desktop-nav button.active{background:var(--clay);color:var(--cream)}
@@ -32,10 +32,12 @@ nav.desktop-nav button.active{background:var(--clay);color:var(--cream)}
 .mobile-nav button:last-child,.mobile-nav a:last-child{border-bottom:none}
 .hd-right{display:flex;gap:8px;align-items:center;flex-shrink:0}
 .call-btn{padding:10px 16px;border-radius:999px;background:var(--clay);color:var(--cream);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.icon-circle{width:38px;height:38px;border-radius:999px;border:2px solid var(--clay);color:var(--clay);background:none;display:inline-flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0}
+.icon-circle{display:none;width:38px;height:38px;border-radius:999px;border:2px solid var(--clay);color:var(--clay);background:none;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0}
 @media (max-width:740px){
  .desktop-nav{display:none}
  .call-btn{display:none}
+ .hamburger{display:inline-flex}
+ .icon-circle{display:inline-flex}
  .brand{font-size:19px}
 }
 .btn{padding:12px 22px;border-radius:999px;border:none;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
@@ -187,7 +189,7 @@ function saveEditPromo(id){
 function deletePromo(id){ promos=promos.filter(p=>p.id!==id); save(); render(); }
 
 function renderNav(){
- const items=[['home','Главная'],['about','О нас'],['preorder','Предзаказ']];
+ const items=[['home','Главная'],['about','О нас'],['preorder','Предзаказ'],['cabinet','Личный кабинет']];
  document.getElementById('nav').innerHTML=items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join('');
  document.getElementById('mobileNav').innerHTML=
   `<button onclick="go('about')">О нас</button>`+
@@ -257,15 +259,18 @@ function viewAbout(){
 }
 
 function viewPreorder(){
- if(preorderSent) return `<div class="card" style="text-align:center;padding:40px"><div style="font-weight:700;font-size:20px;margin-bottom:10px">Заявка на предзаказ отправлена!</div><div style="color:var(--muted)">Мы свяжемся с вами, чтобы уточнить детали.</div></div>`;
  return `<h1 style="font-size:30px;margin-bottom:10px">Предзаказ десертов</h1>
- <p style="color:var(--muted);margin-bottom:20px">Планируете торт или десерты к определённой дате — оставьте заявку, и мы всё обсудим.</p>
- <div class="card" style="max-width:480px">
- <label>Имя</label><input id="poName" style="margin-bottom:12px">
- <label>Телефон</label><input id="poPhone" style="margin-bottom:12px">
- <label>Желаемая дата</label><input id="poDate" type="date" style="margin-bottom:12px">
- <label>Комментарий</label><input id="poComment" placeholder="Что хотели бы заказать" style="margin-bottom:16px">
- <button class="btn btn-p" style="width:100%" onclick="sendPreorder()">Отправить заявку</button>
+ <p style="color:var(--muted);margin-bottom:24px;max-width:480px">Планируете торт или десерты к определённой дате — свяжитесь с нами любым удобным способом, и мы всё обсудим: состав, оформление и дату готовности.</p>
+ <div class="card" style="max-width:420px">
+  <div style="font-weight:700;margin-bottom:14px">Напишите или позвоните нам</div>
+  <div class="msglinks" style="margin-bottom:4px">
+   <a class="btn btn-p" href="tel:+79960942162">📞 Позвонить</a>
+   <a href="https://wa.me/79960942162" target="_blank" rel="noopener">WhatsApp</a>
+   <a href="https://t.me/+79960942162" target="_blank" rel="noopener">Telegram</a>
+   <a href="#">VK</a>
+   <a href="#">Max</a>
+   <a href="https://www.instagram.com/tata.cake.ast" target="_blank" rel="noopener">Instagram</a>
+  </div>
  </div>`;
 }
 
@@ -296,7 +301,7 @@ function viewCheckout(){
   left = `<div class="card">
    <div style="font-weight:700;margin-bottom:14px">Как вы хотите получить заказ?</div>
    <div style="display:flex;gap:10px;flex-wrap:wrap">
-    <button class="btn btn-p" onclick="setFulfillment('delivery')">Доставка</button>
+    <button class="btn btn-o" onclick="setFulfillment('delivery')">Доставка</button>
     <button class="btn btn-o" onclick="setFulfillment('pickup')">Самовывоз</button>
    </div>
   </div>`;
@@ -333,15 +338,42 @@ function viewCheckout(){
  </div>`;
 }
 
-function legalPage(title,text){
+function legalPage(title,paragraphs){
  return `<h1 style="font-size:28px;margin-bottom:14px">${title}</h1>
- <div class="disclaimer">Черновик документа для прототипа. Перед публикацией сайта текст должен проверить юрист и привести в соответствие с реальными условиями работы «Тата».</div>
- <p style="font-size:14px;line-height:1.7;color:var(--muted);max-width:640px">${text}</p>`;
+ <div class="disclaimer">Это черновик документа, составленный для прототипа сайта. Я не юрист — перед публикацией сайта его обязательно должен проверить юрист и дополнить точными реквизитами «Тата».</div>
+ <div style="font-size:14px;line-height:1.7;color:var(--muted);max-width:640px">${paragraphs.map(p=>`<p style="margin:0 0 14px">${p}</p>`).join('')}</div>`;
 }
-function viewPrivacy(){ return legalPage('Политика конфиденциальности','Здесь будет описано, какие данные собирает сайт (имя, телефон, адрес), как они используются и хранятся, и как пользователь может их изменить или удалить.'); }
-function viewOferta(){ return legalPage('Публичная оферта','Здесь будут условия оформления и оплаты заказа, сроки изготовления, порядок возврата и ответственность сторон.'); }
-function viewCookiepolicy(){ return legalPage('Политика cookie','Здесь будет описано, какие cookie использует сайт и для чего (работа корзины, запоминание выбора пользователя).'); }
-function viewDeliverypay(){ return legalPage('Доставка и оплата','Здесь будут условия доставки и самовывоза по филиалам, стоимость доставки и доступные способы оплаты.'); }
+function viewPrivacy(){ return legalPage('Политика конфиденциальности',[
+ '1. Общие положения. Настоящая политика определяет порядок обработки персональных данных пользователей сайта пекарни-кондитерской «Тата» (далее — «Компания»).',
+ '2. Какие данные собираются. При оформлении заказа и регистрации в личном кабинете Компания может собирать: имя, номер телефона, адрес доставки, историю заказов и комментарии к заказу.',
+ '3. Цели обработки. Данные используются для оформления и доставки заказов, связи с клиентом, начисления и списания бонусных баллов, а также для улучшения качества сервиса.',
+ '4. Передача данных третьим лицам. Данные могут передаваться платёжному оператору (ЮKassa) для обработки онлайн-оплаты и службе доставки — только в объёме, необходимом для выполнения заказа. Компания не продаёт и не передаёт данные в иных целях.',
+ '5. Хранение и защита. Данные хранятся в течение срока, необходимого для выполнения заказов и ведения программы лояльности, и защищаются от несанкционированного доступа доступными техническими средствами.',
+ '6. Права пользователя. Пользователь вправе запросить доступ к своим данным, их исправление или удаление — для этого можно воспользоваться кнопкой «Удалить мои данные» в личном кабинете или обратиться по контактному телефону.',
+ '7. Cookie. Сайт использует файлы cookie — подробнее см. в «Политике cookie».',
+ '8. Контакты по вопросам обработки данных: +7 996 094-21-62.'
+]); }
+function viewOferta(){ return legalPage('Публичная оферта',[
+ '1. Предмет оферты. Настоящий документ является публичной офертой «Тата» (пекарня-кондитерская, г. Астрахань) на продажу кондитерских изделий через сайт. Оформление заказа на сайте означает полное принятие условий оферты.',
+ '2. Оформление заказа. Заказ оформляется через корзину на сайте с указанием способа получения (доставка или самовывоз из филиала), контактных данных и, при необходимости, адреса доставки.',
+ '3. Цены и оплата. Цены на товары указаны на сайте в рублях РФ и могут изменяться Компанией в одностороннем порядке. Оплата возможна онлайн (через ЮKassa) или при получении заказа.',
+ '4. Сроки изготовления и получения. Срок приготовления и готовности заказа согласовывается индивидуально при подтверждении заказа; для самовывоза — по адресу и в часы работы выбранного филиала (ежедневно 08:00–21:00).',
+ '5. Возврат и обмен. Поскольку кондитерские изделия относятся к скоропортящимся продовольственным товарам, возврат надлежащего качества не производится. При получении товара ненадлежащего качества покупатель вправе потребовать замены или возврата денежных средств в соответствии с законом РФ «О защите прав потребителей».',
+ '6. Ответственность сторон. Компания не несёт ответственности за задержки, вызванные указанием покупателем неверных контактных данных или адреса.',
+ '7. Контакты: +7 996 094-21-62, адреса филиалов указаны в разделе «Как до нас добраться».'
+]); }
+function viewCookiepolicy(){ return legalPage('Политика использования cookie',[
+ '1. Сайт использует файлы cookie и аналогичные технологии локального хранения браузера для корректной работы корзины, сохранения выбранного филиала и персонального кабинета.',
+ '2. Используемые cookie являются технически необходимыми и не передаются рекламным или аналитическим сетям третьих лиц.',
+ '3. Вы можете отключить cookie в настройках своего браузера, однако это может повлиять на работу корзины и личного кабинета.',
+ '4. Продолжая использовать сайт после появления уведомления о cookie, вы соглашаетесь с их использованием в описанных целях.'
+]); }
+function viewDeliverypay(){ return legalPage('Доставка и оплата',[
+ '1. Самовывоз. Заказ можно забрать самостоятельно из одного из двух филиалов «Тата» в Астрахани — адреса и часы работы (ежедневно 08:00–21:00) указаны в разделе «Как до нас добраться».',
+ '2. Доставка. Доставка осуществляется по Астрахани; точная стоимость и сроки доставки уточняются при оформлении заказа или по телефону +7 996 094-21-62.',
+ '3. Способы оплаты: онлайн на сайте (через платёжный сервис ЮKassa) или наличными/картой при получении заказа.',
+ '4. Изменение или отмена заказа возможны по согласованию с Компанией до начала изготовления изделия — свяжитесь с нами как можно раньше по телефону или в мессенджерах.'
+]); }
 
 function viewAdmin(){
  if(!adminAuthed){
