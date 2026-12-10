@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Тата — пекарня-кондитерская</title>
-<meta name="claude:search" content="Интерактивный рабочий прототип сайта пекарни-кондитерской «Тата» (Астрахань): единая главная страница с акциями и меню по категориям, корзина с плавающей кнопкой перехода, оформление заказа с выбором доставки или самовывоза (с адресами двух филиалов), личный кабинет, блок «как добраться» и скрытая защищённая паролем админ-панель.">
+<meta name="claude:search" content="Интерактивный прототип сайта пекарни-кондитерской «Тата» (Астрахань): главная с акциями, поиском и меню по категориям, карточка блюда в модальном окне, корзина с плавающей кнопкой, оформление заказа с выбором доставки или самовывоза, личный кабинет, страница предзаказа, юридические страницы-черновики, cookie-баннер и скрытая админ-панель.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -23,21 +23,19 @@ header{position:sticky;top:0;z-index:5;background:var(--cream);border-bottom:1px
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 20px;max-width:1080px;margin:0 auto;flex-wrap:nowrap}
 .hd-left{display:flex;align-items:center;gap:8px;flex-shrink:0}
 .brand{font-weight:700;font-size:21px;color:var(--clay);cursor:pointer;border:none;background:none;white-space:nowrap}
-.hamburger{display:none;background:none;border:none;font-size:22px;color:var(--clay);cursor:pointer;padding:2px 6px}
+.hamburger{background:none;border:none;font-size:22px;color:var(--clay);cursor:pointer;padding:2px 6px}
 nav.desktop-nav{display:flex;gap:2px;flex-wrap:nowrap}
 nav.desktop-nav button{background:none;border:none;font-weight:600;font-size:13px;color:var(--text);padding:8px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
 nav.desktop-nav button.active{background:var(--clay);color:var(--cream)}
 .mobile-nav{display:none;flex-direction:column;background:var(--card);border-bottom:1px solid var(--line);padding:6px 20px}
-.mobile-nav button{text-align:left;background:none;border:none;padding:13px 2px;font-weight:600;font-size:15px;color:var(--text);border-bottom:1px solid var(--line);cursor:pointer}
-.mobile-nav button:last-child{border-bottom:none}
+.mobile-nav button,.mobile-nav a{text-align:left;background:none;border:none;padding:13px 2px;font-weight:600;font-size:15px;color:var(--text);border-bottom:1px solid var(--line);cursor:pointer;text-decoration:none;display:block}
+.mobile-nav button:last-child,.mobile-nav a:last-child{border-bottom:none}
 .hd-right{display:flex;gap:8px;align-items:center;flex-shrink:0}
-.call-btn{padding:10px 16px;border-radius:999px;background:var(--clay);color:var(--cream);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.call-btn{padding:10px 16px;border-radius:999px;background:var(--clay);color:var(--cream);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .icon-circle{width:38px;height:38px;border-radius:999px;border:2px solid var(--clay);color:var(--clay);background:none;display:inline-flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0}
 @media (max-width:740px){
  .desktop-nav{display:none}
- .hamburger{display:inline-flex}
- .call-btn .call-txt{display:none}
- .call-btn{padding:0;width:38px;height:38px;justify-content:center}
+ .call-btn{display:none}
  .brand{font-size:19px}
 }
 .btn{padding:12px 22px;border-radius:999px;border:none;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
@@ -54,6 +52,8 @@ td{padding:9px 8px;border-top:1px solid var(--line);vertical-align:middle}
 .sw{width:36px;height:20px;border-radius:999px;border:none;cursor:pointer;position:relative;flex-shrink:0}
 .dot{position:absolute;top:2px;width:16px;height:16px;border-radius:999px;background:var(--cream)}
 footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 20px}
+.footgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;margin-bottom:20px}
+.footnav a{display:block;font-size:14px;color:var(--muted);padding:5px 0;text-decoration:none}
 .msglinks{display:flex;gap:16px;flex-wrap:wrap;font-weight:600;font-size:14px}
 .admin-tiny{display:block;text-align:center;font-size:10px;color:var(--muted);opacity:.3;text-decoration:none;padding:14px 0 2px;background:none;border:none;cursor:pointer;width:100%}
 .admin-tiny:hover{opacity:.7}
@@ -62,23 +62,28 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 20px}
 .catchip{flex-shrink:0;padding:10px 18px;border-radius:999px;border:2px solid var(--line);font-weight:600;font-size:13px;background:var(--card);cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--text)}
 .catsection{scroll-margin-top:118px;margin-bottom:34px}
 .plusbtn{width:32px;height:32px;border-radius:999px;border:none;background:var(--clay);color:var(--cream);font-weight:700;font-size:17px;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
-.prodname{font-weight:700;margin-bottom:2px;font-size:15px}
-.prodmeta{font-size:12.5px;color:var(--muted);margin-bottom:12px}
+.prodname{font-weight:700;margin-bottom:6px;font-size:15px}
+.prodcard{cursor:pointer}
 .cartbar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--clay);color:var(--cream);padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 -4px 14px rgba(0,0,0,.12)}
 .pickcard{border:2px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px;cursor:pointer}
 .pickcard:hover{border-color:var(--clay)}
+.overlay{position:fixed;inset:0;background:rgba(30,18,10,.5);z-index:9;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:var(--cream);border-radius:20px;max-width:420px;width:100%;padding:0;overflow:hidden;max-height:90vh;overflow-y:auto}
+.cookiebar{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 4px 18px rgba(0,0,0,.12)}
+:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+.disclaimer{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);margin-bottom:18px}
 </style>
 </head>
 <body>
 <header>
 <div class="hd">
  <div class="hd-left">
-  <button class="hamburger" id="hamBtn" onclick="toggleMenu()">☰</button>
+  <button class="hamburger" id="hamBtn" onclick="toggleMenu()" aria-label="Меню">☰</button>
   <button class="brand" onclick="go('home')">Тата</button>
  </div>
  <nav class="desktop-nav" id="nav"></nav>
  <div class="hd-right">
-  <a class="call-btn" href="tel:+79960942162">📞 <span class="call-txt">Позвонить</span></a>
+  <a class="call-btn" href="tel:+79960942162">📞 Позвонить</a>
   <button class="icon-circle" onclick="go('cabinet')" aria-label="Личный кабинет">👤</button>
  </div>
 </div>
@@ -86,20 +91,24 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 20px}
 </header>
 <div class="wrap" id="app"></div>
 <div id="cartbar"></div>
+<div id="modalHost"></div>
+<div id="cookieHost"></div>
 <script>
 let filial=null,fulfillment=null,cart=[],products=null,categories=null,promos=null,placed=false,editingId=null,editingPromoId=null,adminAuthed=false;
+let searchQuery='',modalProductId=null,deleteRequested=false,preorderSent=false,consentChecked=false,cookieDismissed=false;
 const ADMIN_PASS='tata2026';
 try{ cart=JSON.parse(localStorage.getItem('tata_cart')||'[]'); }catch(e){}
 try{ const p=localStorage.getItem('tata_products'); if(p) products=JSON.parse(p); }catch(e){}
 try{ const c=localStorage.getItem('tata_categories'); if(c) categories=JSON.parse(c); }catch(e){}
 try{ const pr=localStorage.getItem('tata_promos'); if(pr) promos=JSON.parse(pr); }catch(e){}
 try{ adminAuthed = sessionStorage.getItem('tata_admin')==='1'; }catch(e){}
+try{ cookieDismissed = localStorage.getItem('tata_cookie_ok')==='1'; }catch(e){}
 if(!categories) categories=['Торты','Десерты','Выпечка'];
 if(!products) products=[
- {id:1,name:'Торт «Медовик»',cat:'Торты',price:1450,w:'900 г',a:{f1:true,f2:true}},
- {id:2,name:'Торт «Наполеон»',cat:'Торты',price:1300,w:'1000 г',a:{f1:false,f2:true}},
- {id:3,name:'Капкейк ванильный',cat:'Десерты',price:180,w:'80 г',a:{f1:true,f2:true}},
- {id:4,name:'Круассан с миндалём',cat:'Выпечка',price:220,w:'90 г',a:{f1:true,f2:false}},
+ {id:1,name:'Торт «Медовик»',cat:'Торты',price:1450,desc:'Нежные медовые коржи со сметанным кремом.',a:{f1:true,f2:true}},
+ {id:2,name:'Торт «Наполеон»',cat:'Торты',price:1300,desc:'Слоёное тесто с заварным кремом.',a:{f1:false,f2:true}},
+ {id:3,name:'Капкейк ванильный',cat:'Десерты',price:180,desc:'Воздушный бисквит с ванильным кремом.',a:{f1:true,f2:true}},
+ {id:4,name:'Круассан с миндалём',cat:'Выпечка',price:220,desc:'Хрустящий круассан с миндальной начинкой.',a:{f1:true,f2:false}},
 ];
 if(!promos) promos=[
  {id:1,title:'Скидка 10% на первый заказ',desc:'Действует в личном кабинете'},
@@ -109,19 +118,28 @@ let view='home';
 function save(){ try{ localStorage.setItem('tata_cart',JSON.stringify(cart)); localStorage.setItem('tata_products',JSON.stringify(products)); localStorage.setItem('tata_categories',JSON.stringify(categories)); localStorage.setItem('tata_promos',JSON.stringify(promos)); }catch(e){} }
 function closeMenu(){ const m=document.getElementById('mobileNav'); if(m) m.style.display='none'; }
 function toggleMenu(){ const m=document.getElementById('mobileNav'); if(!m) return; m.style.display = (m.style.display==='flex') ? 'none' : 'flex'; }
-function go(v){ view=v; closeMenu(); render(); window.scrollTo(0,0); }
+function go(v){ view=v; closeMenu(); modalProductId=null; render(); window.scrollTo(0,0); }
 function scrollToCat(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+function scrollToPromos(){ scrollToCat('promos'); }
 function addToCart(id){ const l=cart.find(c=>c.id===id); if(l) l.qty++; else cart.push({id,qty:1}); save(); render(); }
 function changeQty(id,d){ const l=cart.find(c=>c.id===id); if(!l) return; l.qty+=d; if(l.qty<=0) cart=cart.filter(c=>c.id!==id); save(); render(); }
 function toggleAvail(id,f){ const p=products.find(p=>p.id===id); p.a[f]=!p.a[f]; save(); render(); }
 function setFulfillment(f){ fulfillment=f; if(f==='delivery') filial=null; render(); }
 function choosePickup(f){ filial=f; render(); }
 function changeFulfillment(){ fulfillment=null; filial=null; render(); }
-function placeOrder(){ cart=[]; placed=true; fulfillment=null; filial=null; save(); render(); }
+function placeOrder(){ if(!consentChecked) return; cart=[]; placed=true; fulfillment=null; filial=null; consentChecked=false; save(); render(); }
+function toggleConsent(){ consentChecked=!consentChecked; render(); }
 function newOrder(){ placed=false; go('home'); }
 function cartTotal(){ return cart.reduce((s,l)=>{const p=products.find(p=>p.id===l.id); return s+(p?p.price*l.qty:0);},0); }
 function cartCount(){ return cart.reduce((s,l)=>s+l.qty,0); }
 function nf(n){ return n.toLocaleString('ru-RU')+' ₽'; }
+function openProduct(id){ modalProductId=id; renderModal(); }
+function closeProduct(){ modalProductId=null; renderModal(); }
+function dismissCookie(){ cookieDismissed=true; try{localStorage.setItem('tata_cookie_ok','1');}catch(e){} renderCookie(); }
+function requestDelete(){ deleteRequested=true; render(); }
+function cancelDelete(){ deleteRequested=false; render(); }
+function confirmDelete(){ deleteRequested='sent'; render(); }
+function sendPreorder(){ preorderSent=true; render(); }
 
 function adminLogin(){
  const v=document.getElementById('adminPassInput').value;
@@ -134,10 +152,10 @@ function addProduct(){
  const name=document.getElementById('newName').value.trim();
  const cat=document.getElementById('newCat').value;
  const price=parseInt(document.getElementById('newPrice').value)||0;
- const w=document.getElementById('newW').value.trim();
+ const desc=document.getElementById('newDesc').value.trim();
  if(!name||!price) return;
  const id=Math.max(0,...products.map(p=>p.id))+1;
- products.push({id,name,cat,price,w,a:{f1:true,f2:true}});
+ products.push({id,name,cat,price,desc,a:{f1:true,f2:true}});
  save(); render();
 }
 function startEdit(id){ editingId=id; render(); }
@@ -147,7 +165,7 @@ function saveEdit(id){
  p.name=document.getElementById('e-name-'+id).value;
  p.cat=document.getElementById('e-cat-'+id).value;
  p.price=parseInt(document.getElementById('e-price-'+id).value)||p.price;
- p.w=document.getElementById('e-w-'+id).value;
+ p.desc=document.getElementById('e-desc-'+id).value;
  editingId=null; save(); render();
 }
 function deleteProduct(id){ products=products.filter(p=>p.id!==id); save(); render(); }
@@ -169,9 +187,13 @@ function saveEditPromo(id){
 function deletePromo(id){ promos=promos.filter(p=>p.id!==id); save(); render(); }
 
 function renderNav(){
- const items=[['home','Главная'],['about','О нас']];
+ const items=[['home','Главная'],['about','О нас'],['preorder','Предзаказ']];
  document.getElementById('nav').innerHTML=items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join('');
- document.getElementById('mobileNav').innerHTML=items.map(([v,l])=>`<button onclick="go('${v}')">${l}</button>`).join('')+`<button onclick="go('cabinet')">Личный кабинет</button>`;
+ document.getElementById('mobileNav').innerHTML=
+  `<button onclick="go('about')">О нас</button>`+
+  `<button onclick="go('cabinet')">Личный кабинет</button>`+
+  `<a href="tel:+79960942162">📞 +7 996 094-21-62</a>`+
+  `<button onclick="go('preorder')">Предзаказ десертов</button>`;
 }
 
 function renderCartBar(){
@@ -180,22 +202,33 @@ function renderCartBar(){
  bar.innerHTML=`<div class="cartbar"><div><div style="font-weight:700">${cartCount()} товар(а) в корзине</div><div style="font-size:13px;opacity:.9">${nf(cartTotal())}</div></div><button class="btn" style="background:var(--cream);color:var(--clay)" onclick="go('checkout')">Перейти в корзину →</button></div>`;
 }
 
+function renderCookie(){
+ const h=document.getElementById('cookieHost');
+ if(cookieDismissed){ h.innerHTML=''; return; }
+ h.innerHTML=`<div class="cookiebar"><div style="flex:1;min-width:200px;font-size:13px;color:var(--muted)">Мы используем cookie для корректной работы сайта. Подробнее — в <a href="#" onclick="go('cookiepolicy');return false;">политике cookie</a>.</div><button class="btn btn-p" style="font-size:13px" onclick="dismissCookie()">Хорошо</button></div>`;
+}
+
 function promosBlock(){
- return `<h2 style="font-size:24px">Акции</h2><div class="grid" style="margin-bottom:30px">${promos.map(p=>`<div class="card"><div style="font-weight:700;margin-bottom:6px">${p.title}</div><div style="font-size:13px;color:var(--muted)">${p.desc}</div></div>`).join('')}</div>`;
+ return `<div id="promos"><h2 style="font-size:24px">Акции</h2><div class="grid" style="margin-bottom:30px">${promos.map(p=>`<div class="card"><div style="font-weight:700;margin-bottom:6px">${p.title}</div><div style="font-size:13px;color:var(--muted)">${p.desc}</div></div>`).join('')}</div></div>`;
 }
 
 function productCard(p){
  const avail = p.a.f1 || p.a.f2;
- return `<div class="card" style="${avail?'':'opacity:.55'}">
-   <div class="ph" style="margin-bottom:12px"></div>
+ return `<div class="card prodcard" style="${avail?'':'opacity:.55'}" onclick="openProduct(${p.id})">
+   <div class="ph" role="img" aria-label="Фото: ${p.name}" style="margin-bottom:12px"></div>
    <div class="prodname">${p.name}</div>
-   <div class="prodmeta">${p.w}</div>
-   ${avail?`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">${nf(p.price)}</div><button class="plusbtn" onclick="addToCart(${p.id})" aria-label="Добавить">+</button></div>`
+   ${avail?`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">${nf(p.price)}</div><button class="plusbtn" onclick="event.stopPropagation();addToCart(${p.id})" aria-label="Добавить">+</button></div>`
        :`<div style="font-weight:700;color:var(--clay);font-size:13px">Временно нет в наличии</div>`}
   </div>`;
 }
 
-function menuBlock(){
+function buildMenuResults(){
+ const q=searchQuery.trim().toLowerCase();
+ if(q){
+  const found=products.filter(p=>p.name.toLowerCase().includes(q));
+  if(found.length===0) return `<p style="color:var(--muted)">Ничего не найдено по запросу «${searchQuery}».</p>`;
+  return `<div class="grid">${found.map(productCard).join('')}</div>`;
+ }
  const chips=categories.map(c=>`<a class="catchip" onclick="scrollToCat('cat-${c}');return false;" href="#cat-${c}">${c}</a>`).join('');
  const sections=categories.map(c=>{
   const items=products.filter(p=>p.cat===c);
@@ -204,6 +237,7 @@ function menuBlock(){
  }).join('');
  return `<div class="catscroll">${chips}</div>${sections}`;
 }
+function onSearchInput(v){ searchQuery=v; const el=document.getElementById('menuResults'); if(el) el.innerHTML=buildMenuResults(); }
 
 function viewHome(){
  return `
@@ -213,7 +247,8 @@ function viewHome(){
    <button class="btn btn-p" onclick="scrollToCat('cat-${categories[0]}')">Смотреть меню</button>
  </section>
  ${promosBlock()}
- ${menuBlock()}`;
+ <div style="margin-bottom:18px"><input id="searchInput" placeholder="Поиск по меню…" oninput="onSearchInput(this.value)" aria-label="Поиск по меню"></div>
+ <div id="menuResults">${buildMenuResults()}</div>`;
 }
 
 function viewAbout(){
@@ -221,12 +256,30 @@ function viewAbout(){
  <p style="font-size:15px;line-height:1.7;max-width:640px;color:var(--muted)">Тата — пекарня-кондитерская в Астрахани. Печём торты, десерты и выпечку каждый день из свежих продуктов. Два филиала — выбирайте удобный при оформлении заказа.</p>`;
 }
 
+function viewPreorder(){
+ if(preorderSent) return `<div class="card" style="text-align:center;padding:40px"><div style="font-weight:700;font-size:20px;margin-bottom:10px">Заявка на предзаказ отправлена!</div><div style="color:var(--muted)">Мы свяжемся с вами, чтобы уточнить детали.</div></div>`;
+ return `<h1 style="font-size:30px;margin-bottom:10px">Предзаказ десертов</h1>
+ <p style="color:var(--muted);margin-bottom:20px">Планируете торт или десерты к определённой дате — оставьте заявку, и мы всё обсудим.</p>
+ <div class="card" style="max-width:480px">
+ <label>Имя</label><input id="poName" style="margin-bottom:12px">
+ <label>Телефон</label><input id="poPhone" style="margin-bottom:12px">
+ <label>Желаемая дата</label><input id="poDate" type="date" style="margin-bottom:12px">
+ <label>Комментарий</label><input id="poComment" placeholder="Что хотели бы заказать" style="margin-bottom:16px">
+ <button class="btn btn-p" style="width:100%" onclick="sendPreorder()">Отправить заявку</button>
+ </div>`;
+}
+
 function viewCabinet(){
+ let delBlock;
+ if(deleteRequested==='sent') delBlock=`<p style="font-size:13px;color:var(--muted)">Запрос на удаление данных отправлен и будет обработан в течение 30 дней.</p>`;
+ else if(deleteRequested) delBlock=`<div class="card"><div style="margin-bottom:10px">Удалить все ваши данные из личного кабинета? Это действие нельзя отменить.</div><button class="btn btn-p" style="font-size:13px;margin-right:8px" onclick="confirmDelete()">Да, удалить</button><button class="btn btn-o" style="font-size:13px" onclick="cancelDelete()">Отмена</button></div>`;
+ else delBlock=`<button class="btn btn-o" style="font-size:13px" onclick="requestDelete()">Удалить мои данные</button>`;
  return `<h1 style="font-size:30px;margin-bottom:18px">Личный кабинет</h1>
  <div style="background:var(--clay);color:var(--cream);border-radius:20px;padding:22px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:24px"><div><div style="font-weight:700;font-size:17px">Анна · +7 996 094-21-62</div><div style="font-size:13px;opacity:.9">История заказов и бонусы</div></div>
  <div style="background:var(--cream);color:var(--clay);border-radius:14px;padding:10px 18px;text-align:center"><div style="font-size:11px;font-weight:600">Баллы</div><div style="font-size:20px;font-weight:700">320 ₽</div></div></div>
  <div class="card" style="margin-bottom:12px"><div style="font-weight:700">Заказ №1042 · Филиал №1 · Самовывоз</div><div style="font-size:13px;color:var(--muted)">28 ноября · 1 810 ₽ · Выполнен</div></div>
- <div class="card"><div style="font-weight:700">Заказ №1038 · Доставка</div><div style="font-size:13px;color:var(--muted)">15 ноября · 1 300 ₽ · Выполнен</div></div>`;
+ <div class="card" style="margin-bottom:24px"><div style="font-weight:700">Заказ №1038 · Доставка</div><div style="font-size:13px;color:var(--muted)">15 ноября · 1 300 ₽ · Выполнен</div></div>
+ ${delBlock}`;
 }
 
 function viewCheckout(){
@@ -262,10 +315,12 @@ function viewCheckout(){
    ${fulfillment==='delivery'?`<label>Адрес доставки</label><input placeholder="Улица, дом, квартира" style="margin-bottom:12px">`:''}
    <label>Комментарий к заказу</label><input placeholder="Надпись на торте, пожелания" style="margin-bottom:16px">
    <div style="font-weight:700;margin-bottom:10px">Способ оплаты</div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-p" style="font-size:13px;padding:8px 14px">Онлайн (ЮKassa)</button><button class="btn btn-o" style="font-size:13px;padding:8px 14px">При получении</button></div>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"><button class="btn btn-p" style="font-size:13px;padding:8px 14px">Онлайн (ЮKassa)</button><button class="btn btn-o" style="font-size:13px;padding:8px 14px">При получении</button></div>
+   <label style="display:flex;align-items:flex-start;gap:8px;font-weight:400;cursor:pointer"><input type="checkbox" style="width:auto;margin-top:3px" ${consentChecked?'checked':''} onchange="toggleConsent()">Согласен(на) с <a href="#" onclick="go('privacy');return false;">политикой конфиденциальности</a> и <a href="#" onclick="go('oferta');return false;">офертой</a></label>
   </div>`;
  }
 
+ const canOrder = fulfillment && !(fulfillment==='pickup' && !filial) && consentChecked;
  return `<h1 style="font-size:30px;margin-bottom:18px">Оформление заказа</h1>
  <div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start">
   <div style="flex:2;min-width:300px">${left}</div>
@@ -273,10 +328,20 @@ function viewCheckout(){
    <div style="font-weight:700;margin-bottom:14px">Ваш заказ</div>
    ${lines}
    <div style="border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;font-weight:700;font-size:17px;margin-bottom:16px"><span>Итого</span><span>${nf(cartTotal())}</span></div>
-   <button class="btn btn-p" style="width:100%" ${(!fulfillment || (fulfillment==='pickup' && !filial))?'disabled':''} onclick="placeOrder()">Оформить заказ</button>
+   <button class="btn btn-p" style="width:100%" ${canOrder?'':'disabled'} onclick="placeOrder()">Оформить заказ</button>
   </div>
  </div>`;
 }
+
+function legalPage(title,text){
+ return `<h1 style="font-size:28px;margin-bottom:14px">${title}</h1>
+ <div class="disclaimer">Черновик документа для прототипа. Перед публикацией сайта текст должен проверить юрист и привести в соответствие с реальными условиями работы «Тата».</div>
+ <p style="font-size:14px;line-height:1.7;color:var(--muted);max-width:640px">${text}</p>`;
+}
+function viewPrivacy(){ return legalPage('Политика конфиденциальности','Здесь будет описано, какие данные собирает сайт (имя, телефон, адрес), как они используются и хранятся, и как пользователь может их изменить или удалить.'); }
+function viewOferta(){ return legalPage('Публичная оферта','Здесь будут условия оформления и оплаты заказа, сроки изготовления, порядок возврата и ответственность сторон.'); }
+function viewCookiepolicy(){ return legalPage('Политика cookie','Здесь будет описано, какие cookie использует сайт и для чего (работа корзины, запоминание выбора пользователя).'); }
+function viewDeliverypay(){ return legalPage('Доставка и оплата','Здесь будут условия доставки и самовывоза по филиалам, стоимость доставки и доступные способы оплаты.'); }
 
 function viewAdmin(){
  if(!adminAuthed){
@@ -294,7 +359,7 @@ function viewAdmin(){
     <div style="flex:2;min-width:140px"><label>Название</label><input id="e-name-${p.id}" value="${p.name}"></div>
     <div style="flex:1;min-width:120px"><label>Категория</label><select id="e-cat-${p.id}">${categories.map(c=>`<option value="${c}" ${c===p.cat?'selected':''}>${c}</option>`).join('')}</select></div>
     <div style="flex:1;min-width:90px"><label>Цена</label><input id="e-price-${p.id}" type="number" value="${p.price}"></div>
-    <div style="flex:1;min-width:90px"><label>Вес</label><input id="e-w-${p.id}" value="${p.w}"></div>
+    <div style="flex:2;min-width:160px"><label>Описание</label><input id="e-desc-${p.id}" value="${p.desc||''}"></div>
     <button class="btn btn-p" style="font-size:13px" onclick="saveEdit(${p.id})">Сохранить</button>
     <button class="btn btn-o" style="font-size:13px" onclick="cancelEdit()">Отмена</button>
    </div></td></tr>`;
@@ -335,7 +400,7 @@ function viewAdmin(){
    <div style="flex:2;min-width:140px"><label>Название</label><input id="newName"></div>
    <div style="flex:1;min-width:120px"><label>Категория</label><select id="newCat">${catOptions}</select></div>
    <div style="flex:1;min-width:90px"><label>Цена</label><input id="newPrice" type="number"></div>
-   <div style="flex:1;min-width:90px"><label>Вес</label><input id="newW" placeholder="900 г"></div>
+   <div style="flex:2;min-width:160px"><label>Описание</label><input id="newDesc"></div>
    <button class="btn btn-p" style="font-size:13px" onclick="addProduct()">+ Добавить</button>
   </div>
  </div>
@@ -352,10 +417,27 @@ function viewAdmin(){
  </div>`;
 }
 
+function renderModal(){
+ const host=document.getElementById('modalHost');
+ if(!modalProductId){ host.innerHTML=''; return; }
+ const p=products.find(p=>p.id===modalProductId);
+ if(!p){ host.innerHTML=''; return; }
+ const avail=p.a.f1||p.a.f2;
+ host.innerHTML=`<div class="overlay" onclick="if(event.target===this)closeProduct()"><div class="modal">
+  <div class="ph" role="img" aria-label="Фото: ${p.name}" style="border-radius:0;margin-bottom:0"></div>
+  <div style="padding:22px">
+   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><h2 style="font-size:22px;margin:0 0 10px">${p.name}</h2><button class="icon-circle" style="width:30px;height:30px;font-size:14px" onclick="closeProduct()" aria-label="Закрыть">✕</button></div>
+   ${p.desc?`<p style="font-size:14px;color:var(--muted);line-height:1.6;margin:0 0 16px">${p.desc}</p>`:''}
+   ${avail?`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700;font-size:19px">${nf(p.price)}</div><button class="btn btn-p" onclick="addToCart(${p.id});closeProduct()">Добавить в корзину</button></div>`
+     :`<div style="font-weight:700;color:var(--clay)">Временно нет в наличии</div>`}
+  </div>
+ </div></div>`;
+}
+
 function renderFooter(){
  return `<footer>
  <h2 style="font-size:22px;margin:0 0 16px">Как до нас добраться</h2>
- <div class="grid" style="margin-bottom:24px">
+ <div class="grid" style="margin-bottom:30px">
   <div class="card">
    <div style="font-weight:700;margin-bottom:6px">Филиал №1</div>
    <div style="font-size:13px;color:var(--muted);margin-bottom:4px">Жилая улица, 8в, 1 этаж, Астрахань</div>
@@ -375,12 +457,27 @@ function renderFooter(){
    </div>
   </div>
  </div>
- <div class="msglinks">
-  <a href="https://wa.me/79960942162" target="_blank" rel="noopener">WhatsApp</a>
-  <a href="https://t.me/+79960942162" target="_blank" rel="noopener">Telegram</a>
-  <a href="#">VK</a>
-  <a href="#">Max</a>
-  <a href="https://www.instagram.com/tata.cake.ast" target="_blank" rel="noopener">Instagram</a>
+ <div class="footgrid">
+  <div class="footnav">
+   <div style="font-weight:700;margin-bottom:8px">Навигация</div>
+   <a href="#" onclick="go('about');return false;">О нас</a>
+   <a href="#" onclick="go('preorder');return false;">Предзаказ десертов</a>
+   <a href="#" onclick="go('deliverypay');return false;">Доставка и оплата</a>
+   <a href="#" onclick="go('privacy');return false;">Политика конфиденциальности</a>
+   <a href="#" onclick="go('oferta');return false;">Публичная оферта</a>
+   <a href="#" onclick="go('cookiepolicy');return false;">Политика cookie</a>
+  </div>
+  <div>
+   <div style="font-weight:700;margin-bottom:8px">Для связи</div>
+   <div class="msglinks">
+    <a href="tel:+79960942162">📞 Телефон</a>
+    <a href="https://wa.me/79960942162" target="_blank" rel="noopener">WhatsApp</a>
+    <a href="https://t.me/+79960942162" target="_blank" rel="noopener">Telegram</a>
+    <a href="#">VK</a>
+    <a href="#">Max</a>
+    <a href="https://www.instagram.com/tata.cake.ast" target="_blank" rel="noopener">Instagram</a>
+   </div>
+  </div>
  </div>
  <button class="admin-tiny" onclick="go('admin')" aria-label="Админ-панель">•</button>
  </footer>`;
@@ -388,9 +485,11 @@ function renderFooter(){
 
 function render(){
  renderNav();
- const v={home:viewHome,about:viewAbout,cabinet:viewCabinet,checkout:viewCheckout,admin:viewAdmin}[view] || viewHome;
+ const v={home:viewHome,about:viewAbout,cabinet:viewCabinet,checkout:viewCheckout,admin:viewAdmin,preorder:viewPreorder,privacy:viewPrivacy,oferta:viewOferta,cookiepolicy:viewCookiepolicy,deliverypay:viewDeliverypay}[view] || viewHome;
  document.getElementById('app').innerHTML = v() + renderFooter();
  renderCartBar();
+ renderModal();
+ renderCookie();
 }
 render();
 </script>
