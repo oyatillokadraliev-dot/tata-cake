@@ -45,7 +45,7 @@ nav.desktop-nav button.active{background:var(--clay);color:var(--cream)}
 .btn-p{background:var(--clay);color:var(--cream)}
 .btn-o{background:none;border:2px solid var(--clay);color:var(--clay)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
 input,select{width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--text);font-family:inherit;font-size:14px}
 label{font-weight:600;font-size:12px;display:block;margin-bottom:4px}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -108,29 +108,25 @@ try{ adminAuthed = sessionStorage.getItem('tata_admin')==='1'; }catch(e){}
 try{ cookieDismissed = localStorage.getItem('tata_cookie_ok')==='1'; }catch(e){}
 try{ favorites=JSON.parse(localStorage.getItem('tata_favorites')||'[]'); }catch(e){}
 const TAG_OPTIONS=['Новинка','Хит продаж','Без сахара'];
-const PRODUCTS_VERSION='2';
+const PRODUCTS_VERSION='3';
 const CAT_DESC={
  'Пирожные и десерты':'Авторское пирожное ручной работы.',
- 'Тарталетки':'Песочная тарталетка со свежими ягодами.',
+ 'Тарталетки и тарты':'Песочная тарталетка или тарт со свежими ягодами.',
  'Корпусные десерты':'Фирменное корпусное пирожное с насыщенным вкусом.',
  'Порционные кусочки':'Порционный кусочек торта на одну порцию.',
- 'Сан-Себастьян':'Баскский чизкейк с карамелизированной корочкой.',
- 'Чизкейки':'Нежный чизкейк на сливочной основе.',
- 'Тарты и профитроли':'Классический десерт французской кондитерской.',
+ 'Чизкейки':'Нежный чизкейк, в том числе баскский Сан-Себастьян.',
  'Эклеры':'Заварной эклер с нежной начинкой.',
- 'Клубника в шоколаде':'Свежая клубника в бельгийском шоколаде.',
  'Печенье':'Песочное печенье домашней выпечки.',
  'Торты':'Торт ручной работы на заказ.'
 };
 const RAW_PRODUCTS=[['Кейк попс',130,'Пирожные и десерты'],['Пирожное Буше',150,'Пирожные и десерты'],['Сендвич Брауни',250,'Пирожные и десерты'],['Трайфл средний',450,'Пирожные и десерты'],['Трайфл «Фрамбини»',490,'Пирожные и десерты'],['Трайфл «Дубай»',390,'Пирожные и десерты'],['Трайфл банан-карамель',280,'Пирожные и десерты'],['Трайфл вишня-шоколад',280,'Пирожные и десерты'],['Десерт бразильский «Облако»',390,'Пирожные и десерты'],['Моти кейк в ассортименте',390,'Пирожные и десерты'],['Меренговый рулет порционный',350,'Пирожные и десерты'],['Милка средний',450,'Пирожные и десерты'],['Пинчер средний',350,'Пирожные и десерты'],
-['Тарталетка лимонная',280,'Тарталетки'],['Тарталетка черника',280,'Тарталетки'],['Тарталетка малина',280,'Тарталетки'],
+['Тарталетка лимонная',280,'Тарталетки и тарты'],['Тарталетка черника',280,'Тарталетки и тарты'],['Тарталетка малина',280,'Тарталетки и тарты'],['Малиновый тарт',280,'Тарталетки и тарты'],['Профитроли',350,'Тарталетки и тарты'],
 ['Корпусная малина',310,'Корпусные десерты'],['Корпусная клубника',250,'Корпусные десерты'],['Корпусная черника',290,'Корпусные десерты'],['Корпусная фисташка',390,'Корпусные десерты'],['Корпусный кофе',330,'Корпусные десерты'],['Корпусный манго',330,'Корпусные десерты'],['Корпусный попкорн',360,'Корпусные десерты'],['Корпусный лимон',330,'Корпусные десерты'],['Корпусный банан',260,'Корпусные десерты'],['Корпусное яблоко',330,'Корпусные десерты'],
 ['Медовик карамельный порционный',280,'Порционные кусочки'],['Медовик шоколадный порционный',280,'Порционные кусочки'],['Банан-карамель кусочек',280,'Порционные кусочки'],['Молочная девочка кусочек',280,'Порционные кусочки'],['Баунти кусочек',280,'Порционные кусочки'],['Малина-шоколад кусочек',280,'Порционные кусочки'],['Карамельный пирог порционный',280,'Порционные кусочки'],
-['Сан-Себастьян классический',390,'Сан-Себастьян'],['Сан-Себастьян малина',390,'Сан-Себастьян'],['Сан-Себастьян фисташка',390,'Сан-Себастьян'],['Сан-Себастьян шоколад',390,'Сан-Себастьян'],
+['Сан-Себастьян классический',390,'Чизкейки'],['Сан-Себастьян малина',390,'Чизкейки'],['Сан-Себастьян фисташка',390,'Чизкейки'],['Сан-Себастьян шоколад',390,'Чизкейки'],
 ['Чизкейк «Дубай»',390,'Чизкейки'],['Чизкейк «Сникерс»',390,'Чизкейки'],
-['Малиновый тарт',280,'Тарты и профитроли'],['Профитроли',350,'Тарты и профитроли'],
 ['Эклер заварной ванильный',120,'Эклеры'],['Эклер заварной фисташка',150,'Эклеры'],['Эклер заварной малина',120,'Эклеры'],['Эклер заварной шоколадный',120,'Эклеры'],['Эклер «Сникерс»',150,'Эклеры'],
-['Клубника в шоколаде',350,'Клубника в шоколаде'],
+['Клубника в шоколаде',350,'Пирожные и десерты'],
 ['Песочные трубочки с абрикосом',250,'Печенье'],['Песочные трубочки с лимоном',250,'Печенье'],['Песочные трубочки с вишней',250,'Печенье'],['Песочные трубочки с орехом',250,'Печенье'],['Орешки с варёной сгущёнкой',250,'Печенье'],['Пахлава с грецким орехом',250,'Печенье'],
 ['Заварной',1690,'Торты'],['Сникерс',1390,'Торты'],['Блинный',1590,'Торты'],['Баунти',1490,'Торты'],['Тропики (манго-маракуйя)',1490,'Торты'],['Банан-карамель',1390,'Торты'],['Малина-шоколад',1390,'Торты'],['Черничный',1390,'Торты'],['Пинчер',990,'Торты'],['Сливочная вишня',1390,'Торты'],['Фрамбини',1590,'Торты'],['Медовик классический',990,'Торты'],['Медовик шоколадный',990,'Торты'],['Медовик карамельный',990,'Торты'],['Вишня в шоколаде',1390,'Торты'],['Клубничный',1390,'Торты'],['Молочная девочка с малиновой прослойкой',1290,'Торты'],['Милка',1290,'Торты'],['Шоколадная бомба',1590,'Торты'],['Бенто-торт',890,'Торты'],['Карамельный пирог',990,'Торты'],['Манго-клубника',1300,'Торты'],['Меренговый рулет',990,'Торты']];
 const HIT_SET=new Set(['Медовик классический','Сникерс','Трайфл «Фрамбини»','Чизкейк «Дубай»','Бенто-торт']);
@@ -148,7 +144,7 @@ if(!products) products=RAW_PRODUCTS.map((r,i)=>{
 });
 if(!promos) promos=[
  {id:1,title:'Скидка 10% на первый заказ',desc:'Действует в личном кабинете'},
- {id:2,title:'Кешбэк 5% с каждой покупки',desc:'Списывайте баллы до 100% заказа'},
+ {id:2,title:'Кешбэк 5% с каждой покупки',desc:'Списывайте баллы до 30% заказа'},
 ];
 let view='home';
 function save(){ try{ localStorage.setItem('tata_cart',JSON.stringify(cart)); localStorage.setItem('tata_products',JSON.stringify(products)); localStorage.setItem('tata_categories',JSON.stringify(categories)); localStorage.setItem('tata_promos',JSON.stringify(promos)); localStorage.setItem('tata_products_v',PRODUCTS_VERSION); }catch(e){} }
@@ -162,9 +158,9 @@ function scrollToPromos(){ scrollToCat('promos'); }
 function addToCart(id){ const l=cart.find(c=>c.id===id); if(l) l.qty++; else cart.push({id,qty:1}); save(); render(); }
 function changeQty(id,d){ const l=cart.find(c=>c.id===id); if(!l) return; l.qty+=d; if(l.qty<=0) cart=cart.filter(c=>c.id!==id); save(); render(); }
 function toggleAvail(id,f){ const p=products.find(p=>p.id===id); p.a[f]=!p.a[f]; save(); render(); }
-function setFulfillment(f){ fulfillment=f; if(f==='delivery') filial=null; render(); }
+function setFulfillment(f){ fulfillment=f; render(); }
 function choosePickup(f){ filial=f; render(); }
-function changeFulfillment(){ fulfillment=null; filial=null; orderError=''; render(); }
+function changeFulfillment(){ fulfillment=null; orderError=''; render(); }
 function placeOrder(){
  if(!consentChecked) return;
  const name=orderDraft.name.trim(), phone=orderDraft.phone.trim(), address=orderDraft.address.trim();
@@ -282,8 +278,9 @@ function tagBadges(p){
  if(!p.tags||p.tags.length===0) return '';
  return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${p.tags.map(t=>`<span style="background:var(--clay);color:var(--cream);font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px">${esc(t)}</span>`).join('')}</div>`;
 }
+function setFilial(f){ filial=f; render(); window.scrollTo(0,0); }
 function productCard(p){
- const avail = p.a.f1 || p.a.f2;
+ const avail = filial ? p.a[filial] : (p.a.f1 || p.a.f2);
  return `<div class="card prodcard" style="${avail?'':'opacity:.55'}" onclick="openProduct(${p.id})">
    <div class="ph" role="img" aria-label="Фото: ${esc(p.name)}" style="margin-bottom:12px"></div>
    ${tagBadges(p)}
@@ -296,6 +293,9 @@ function productCard(p){
   </div>`;
 }
 
+function sectionHtml(name,items){
+ return `<div class="catsection" id="cat-${esc(name)}"><h2 style="font-size:22px;margin:0 0 14px">${esc(name)}</h2><div class="grid">${items.map(productCard).join('')}</div></div>`;
+}
 function buildMenuResults(){
  const q=searchQuery.trim().toLowerCase();
  if(q){
@@ -303,21 +303,17 @@ function buildMenuResults(){
   if(found.length===0) return `<p style="color:var(--muted)">Ничего не найдено по запросу «${esc(searchQuery)}».</p>`;
   return `<div class="grid">${found.map(productCard).join('')}</div>`;
  }
- const chips=categories.map(c=>`<a class="catchip" onclick="scrollToCat('cat-${esc(c)}');return false;" href="#cat-${esc(c)}">${esc(c)}</a>`).join('');
- const sections=categories.map(c=>{
+ const hits=products.filter(p=>p.tags&&p.tags.includes('Хит продаж'));
+ const chipNames=(hits.length?['Хиты продаж']:[]).concat(categories);
+ const chips=chipNames.map(c=>`<a class="catchip" onclick="scrollToCat('cat-${esc(c)}');return false;" href="#cat-${esc(c)}">${esc(c)}</a>`).join('');
+ let sections=hits.length?sectionHtml('Хиты продаж',hits):'';
+ sections+=categories.map(c=>{
   const items=products.filter(p=>p.cat===c);
-  if(items.length===0) return '';
-  return `<div class="catsection" id="cat-${esc(c)}"><h2 style="font-size:22px;margin:0 0 14px">${esc(c)}</h2><div class="grid">${items.map(productCard).join('')}</div></div>`;
+  return items.length?sectionHtml(c,items):'';
  }).join('');
  return `<div class="catscroll">${chips}</div>${sections}`;
 }
 function onSearchInput(v){ searchQuery=v; const el=document.getElementById('menuResults'); if(el) el.innerHTML=buildMenuResults(); }
-
-function bestsellersBlock(){
- const items=products.filter(p=>p.tags&&p.tags.includes('Хит продаж'));
- if(items.length===0) return '';
- return `<h2 style="font-size:24px">Хиты продаж</h2><div class="grid" style="margin-bottom:30px">${items.map(productCard).join('')}</div>`;
-}
 function calcCake(guests){
  const el=document.getElementById('calcResult');
  if(!el) return;
@@ -328,22 +324,30 @@ function calcCake(guests){
  el.innerHTML=`<div style="margin-top:12px;font-size:14px">Ориентировочный вес торта: <b>${kg} кг</b> (${grams} г). Точный вес и варианты уточним при оформлении заказа.</div>`;
 }
 function viewHome(){
+ if(!filial){
+  return `<div style="max-width:440px;margin:40px auto;text-align:center">
+   <h1 style="font-size:30px;margin-bottom:12px">Выберите филиал</h1>
+   <p style="color:var(--muted);font-size:14px;margin-bottom:26px">Меню и наличие блюд немного отличаются по филиалам в Астрахани.</p>
+   <div style="display:flex;flex-direction:column;gap:12px">
+    <button class="btn btn-p" style="justify-content:center;padding:16px" onclick="setFilial('f1')">Филиал №1 — Жилая ул., 8в</button>
+    <button class="btn btn-p" style="justify-content:center;padding:16px" onclick="setFilial('f2')">Филиал №2 — Софьи Перовской, 111а/3</button>
+   </div>
+  </div>`;
+ }
  return `
- <section style="padding:10px 0 28px">
-   <h1 style="font-size:40px;margin:0 0 16px;max-width:600px">Пекарня — кондитерская Тата</h1>
-   <p style="font-size:16px;line-height:1.6;color:var(--muted);max-width:480px;margin:0 0 24px">Торты, десерты и выпечка на заказ в Астрахани. Выбирайте то, что по душе — а филиал и способ получения укажете при оформлении заказа.</p>
-   <button class="btn btn-p" onclick="scrollToCat('cat-${categories[0]}')">Смотреть меню</button>
- </section>
- ${bestsellersBlock()}
- ${promosBlock()}
- <div class="card" style="max-width:420px;margin-bottom:30px">
+ <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:6px 0 18px">
+  <div style="font-weight:700;font-size:15px">Филиал ${filial==='f1'?'№1 — Жилая ул., 8в':'№2 — Софьи Перовской, 111а/3'}</div>
+  <button class="btn btn-o" style="font-size:12px;padding:6px 14px" onclick="setFilial(null)">Сменить филиал</button>
+ </div>
+ <div style="margin-bottom:18px"><input id="searchInput" placeholder="Поиск по меню…" oninput="onSearchInput(this.value)" aria-label="Поиск по меню"></div>
+ <div id="menuResults">${buildMenuResults()}</div>
+ <div class="card" style="max-width:420px;margin:30px 0">
   <div style="font-weight:700;margin-bottom:10px">Калькулятор торта</div>
   <label>Сколько гостей?</label>
   <input id="calcGuests" type="number" min="1" placeholder="Например, 10" oninput="calcCake(this.value)">
   <div id="calcResult"></div>
  </div>
- <div style="margin-bottom:18px"><input id="searchInput" placeholder="Поиск по меню…" oninput="onSearchInput(this.value)" aria-label="Поиск по меню"></div>
- <div id="menuResults">${buildMenuResults()}</div>`;
+ ${promosBlock()}`;
 }
 
 function favoritesBlock(){
