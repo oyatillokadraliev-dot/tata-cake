@@ -15,7 +15,14 @@ body{margin:0;font-family:'Nunito Sans',sans-serif;background:var(--cream);color
 html{scroll-padding-top:76px}
 a{color:var(--clay)}
 h2,.brand{font-family:'Comfortaa',sans-serif}
-h1{font-family:'Playfair Display',serif;font-weight:700}
+h1{font-family:'Playfair Display',serif;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+h2{letter-spacing:-.005em}
+p{line-height:1.65}
+#introOverlay{position:fixed;inset:0;z-index:999;background:var(--clay);display:flex;align-items:center;justify-content:center;flex-direction:column}
+.introCake{display:flex;flex-direction:column;align-items:center;gap:4px}
+.introLayer{width:0;height:18px;border-radius:7px;background:var(--cream)}
+.introCherry{width:16px;height:16px;border-radius:999px;background:var(--cream);opacity:0;transform:scale(0)}
+.introLabel{color:var(--cream);font-family:'Comfortaa',sans-serif;font-size:22px;margin-top:22px;opacity:0}
 .icon-btn{width:38px;height:38px;border-radius:999px;border:2px solid var(--clay);color:var(--clay);background:none;display:inline-flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;flex-shrink:0}
 .heartbtn{background:none;border:none;font-size:20px;color:var(--clay);cursor:pointer;line-height:1;padding:0 2px}
 .disclaimer{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);margin:18px 0}
@@ -77,6 +84,15 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 20px}
 </style>
 </head>
 <body>
+<div id="introOverlay" style="display:none">
+ <div class="introCake">
+  <div class="introCherry" id="ilCherry"></div>
+  <div class="introLayer" id="il3"></div>
+  <div class="introLayer" id="il2"></div>
+  <div class="introLayer" id="il1"></div>
+ </div>
+ <div class="introLabel" id="ilLabel">Тата</div>
+</div>
 <header>
 <div class="hd">
  <div class="hd-left">
@@ -96,10 +112,13 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 20px}
 <div id="cartbar"></div>
 <div id="modalHost"></div>
 <div id="cookieHost"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script>
 let filial=null,fulfillment=null,cart=[],products=null,categories=null,promos=null,placed=false,editingId=null,editingPromoId=null,adminAuthed=false,favorites=[];
 let searchQuery='',modalProductId=null,deleteRequested=false,preorderSent=false,consentChecked=false,cookieDismissed=false;
-let orderDraft={name:'',phone:'',address:'',comment:''},paymentMethod='online',orderError='',lastOrder=null;
+let orderDraft={name:'',phone:'',address:'',comment:''},paymentMethod='online',orderError='',lastOrder=null,redeemPoints=false;
+function toggleRedeem(){ redeemPoints=!redeemPoints; render(); }
 function updateDraft(field,val){ orderDraft[field]=val; }
 function setPayment(m){ paymentMethod=m; render(); }
 const ADMIN_PASS='tata2026';
@@ -108,7 +127,7 @@ try{ adminAuthed = sessionStorage.getItem('tata_admin')==='1'; }catch(e){}
 try{ cookieDismissed = localStorage.getItem('tata_cookie_ok')==='1'; }catch(e){}
 try{ favorites=JSON.parse(localStorage.getItem('tata_favorites')||'[]'); }catch(e){}
 const TAG_OPTIONS=['Новинка','Хит продаж','Без сахара'];
-const PRODUCTS_VERSION='3';
+const PRODUCTS_VERSION='4';
 const CAT_DESC={
  'Пирожные и десерты':'Авторское пирожное ручной работы.',
  'Тарталетки и тарты':'Песочная тарталетка или тарт со свежими ягодами.',
@@ -140,7 +159,7 @@ if(storedVer===PRODUCTS_VERSION){
 if(!categories) categories=Object.keys(CAT_DESC);
 if(!products) products=RAW_PRODUCTS.map((r,i)=>{
  const tags=[]; if(HIT_SET.has(r[0])) tags.push('Хит продаж'); if(NEW_SET.has(r[0])) tags.push('Новинка');
- return {id:i+1,name:r[0],price:r[1],cat:r[2],desc:CAT_DESC[r[2]],tags,a:{f1:true,f2:true}};
+ return {id:i+1,name:r[0],price:r[1],cat:r[2],desc:CAT_DESC[r[2]],tags,a:{f1:true,f2:true,f3:true}};
 });
 if(!promos) promos=[
  {id:1,title:'Скидка 10% на первый заказ',desc:'Действует в личном кабинете'},
@@ -169,7 +188,7 @@ function placeOrder(){
  if(fulfillment==='delivery' && !address){ orderError='Укажите адрес доставки.'; render(); return; }
  orderError='';
  lastOrder={name,phone,address,comment:orderDraft.comment.trim(),fulfillment,filial,payment:paymentMethod,items:cart.map(l=>({...l})),total:cartTotal()};
- cart=[]; placed=true; fulfillment=null; filial=null; consentChecked=false; orderDraft={name:'',phone:'',address:'',comment:''}; paymentMethod='online';
+ cart=[]; placed=true; fulfillment=null; consentChecked=false; redeemPoints=false; orderDraft={name:'',phone:'',address:'',comment:''}; paymentMethod='online';
  save(); render();
 }
 function toggleConsent(){ consentChecked=!consentChecked; render(); }
@@ -201,7 +220,7 @@ function addProduct(){
  const tags=TAG_OPTIONS.filter(t=>{const el=document.getElementById('newTag-'+t); return el&&el.checked;});
  if(!name||!price) return;
  const id=Math.max(0,...products.map(p=>p.id))+1;
- products.push({id,name,cat,price,desc,tags,a:{f1:true,f2:true}});
+ products.push({id,name,cat,price,desc,tags,a:{f1:true,f2:true,f3:true}});
  save(); render();
 }
 function startEdit(id){ editingId=id; render(); }
@@ -237,24 +256,27 @@ function renderNav(){
  const items=[['home','Главная'],['about','О нас'],['preorder','Предзаказ'],['contacts','Контакты'],['cabinet','Личный кабинет']];
  document.getElementById('nav').innerHTML=items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join('');
  document.getElementById('favIcon').textContent=favorites.length>0?'♥':'♡';
+ const sec='font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:rgba(248,239,224,.6);margin:22px 0 8px;font-weight:700';
  document.getElementById('mobileNav').innerHTML=`
-  <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><button class="btn" style="background:var(--cream);color:var(--clay)" onclick="toggleMenu()">Закрыть</button></div>
-  <div style="font-family:'Comfortaa',sans-serif;font-size:26px;margin-bottom:20px">Тата</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px">
+   <div style="font-family:'Comfortaa',sans-serif;font-size:28px;color:var(--cream)">Тата</div>
+   <button class="btn" style="background:var(--cream);color:var(--clay);padding:9px 18px" onclick="toggleMenu()">Закрыть</button>
+  </div>
+  <div style="${sec};margin-top:0">Меню</div>
   <button onclick="go('home')">Главная</button>
   <button onclick="go('about')">О нас</button>
   <button onclick="go('preorder')">Предзаказ десертов</button>
   <button onclick="go('contacts')">Контакты</button>
   <button onclick="go('cabinet')">Личный кабинет</button>
   <button onclick="go('favorites')">Избранное</button>
-  <div style="height:1px;background:rgba(248,239,224,.25);margin:14px 0"></div>
+  <div style="${sec}">Контакты</div>
   <a href="tel:+79960942162">+7 996 094-21-62</a>
-  <div style="font-size:14px;opacity:.85;padding:10px 2px">Филиал №1: Жилая ул., 8в · Филиал №2: Софьи Перовской, 111а/3</div>
-  <div style="height:1px;background:rgba(248,239,224,.25);margin:14px 0"></div>
+  <div style="font-size:13.5px;color:rgba(248,239,224,.8);line-height:1.8;padding:8px 2px 0">Филиал №1 — Жилая ул., 8в<br>Филиал №2 — Софьи Перовской, 111а/3<br>Филиал №3 — ул. Кирова</div>
+  <div style="${sec}">Информация</div>
   <button onclick="go('privacy')">Политика конфиденциальности</button>
   <button onclick="go('oferta')">Условия использования</button>
   <button onclick="go('cookiepolicy')">Политика cookie</button>
-  <button onclick="go('admin')">Демо админ-панели</button>
-  <div style="margin-top:16px;padding:14px;border:1px dashed rgba(248,239,224,.4);border-radius:12px;font-size:12.5px;opacity:.85">Демонстрационная витрина. Цены, адреса и контакты приведены для примера. Корзина и пробные заказы сохраняются в этом браузере.</div>
+  <button onclick="go('admin')">Панель администратора</button>
  `;
 }
 
@@ -279,6 +301,7 @@ function tagBadges(p){
  return `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${p.tags.map(t=>`<span style="background:var(--clay);color:var(--cream);font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px">${esc(t)}</span>`).join('')}</div>`;
 }
 function setFilial(f){ filial=f; render(); window.scrollTo(0,0); }
+const FILIALS={f1:{label:'№1',addr:'Жилая ул., 8в',hours:'Ежедневно 08:00–21:00'},f2:{label:'№2',addr:'Софьи Перовской, 111а/3',hours:'Ежедневно 08:00–21:00'},f3:{label:'№3',addr:'ул. Кирова (точный адрес уточняется)',hours:'Уточняется'}};
 function productCard(p){
  const avail = filial ? p.a[filial] : (p.a.f1 || p.a.f2);
  return `<div class="card prodcard" style="${avail?'':'opacity:.55'}" onclick="openProduct(${p.id})">
@@ -329,14 +352,13 @@ function viewHome(){
    <h1 style="font-size:30px;margin-bottom:12px">Выберите филиал</h1>
    <p style="color:var(--muted);font-size:14px;margin-bottom:26px">Меню и наличие блюд немного отличаются по филиалам в Астрахани.</p>
    <div style="display:flex;flex-direction:column;gap:12px">
-    <button class="btn btn-p" style="justify-content:center;padding:16px" onclick="setFilial('f1')">Филиал №1 — Жилая ул., 8в</button>
-    <button class="btn btn-p" style="justify-content:center;padding:16px" onclick="setFilial('f2')">Филиал №2 — Софьи Перовской, 111а/3</button>
+    ${Object.keys(FILIALS).map(f=>`<button class="btn btn-p" style="justify-content:center;padding:16px" onclick="setFilial('${f}')">Филиал ${FILIALS[f].label} — ${FILIALS[f].addr}</button>`).join('')}
    </div>
   </div>`;
  }
  return `
  <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin:6px 0 18px">
-  <div style="font-weight:700;font-size:15px">Филиал ${filial==='f1'?'№1 — Жилая ул., 8в':'№2 — Софьи Перовской, 111а/3'}</div>
+  <div style="font-weight:700;font-size:15px">Филиал ${FILIALS[filial].label} — ${FILIALS[filial].addr}</div>
   <button class="btn btn-o" style="font-size:12px;padding:6px 14px" onclick="setFilial(null)">Сменить филиал</button>
  </div>
  <div style="margin-bottom:18px"><input id="searchInput" placeholder="Поиск по меню…" oninput="onSearchInput(this.value)" aria-label="Поиск по меню"></div>
@@ -435,14 +457,13 @@ function viewCheckout(){
   </div>`;
  } else if(fulfillment==='pickup' && !filial){
   left = `<div class="card">
-   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-weight:700">Выберите филиал для самовывоза</div><a href="#" onclick="changeFulfillment();return false;" style="font-size:13px">← назад</a></div>
-   <div class="pickcard" onclick="choosePickup('f1')"><div style="font-weight:700;margin-bottom:4px">Филиал №1</div><div style="font-size:13px;color:var(--muted)">Жилая улица, 8в, Астрахань · Ежедневно 08:00–21:00</div></div>
-   <div class="pickcard" onclick="choosePickup('f2')"><div style="font-weight:700;margin-bottom:4px">Филиал №2</div><div style="font-size:13px;color:var(--muted)">Улица Софьи Перовской, 111а/3, Астрахань · Ежедневно 08:00–21:00</div></div>
+   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px"><div style="font-weight:700">Выберите филиал для самовывоза</div><a href="#" onclick="changeFulfillment();return false;" style="font-size:13px">← назад</a></div>
+   ${Object.keys(FILIALS).map(f=>`<div class="pickcard" onclick="choosePickup('${f}')"><div style="font-weight:700;margin-bottom:4px">Филиал ${FILIALS[f].label}</div><div style="font-size:13px;color:var(--muted)">${FILIALS[f].addr} · ${FILIALS[f].hours}</div></div>`).join('')}
   </div>`;
  } else {
-  const headline = fulfillment==='pickup' ? `Самовывоз · Филиал ${filial==='f1'?'№1':'№2'}` : 'Доставка';
+  const headline = fulfillment==='pickup' ? `Самовывоз · Филиал ${FILIALS[filial].label}` : 'Доставка';
   left = `<div class="card">
-   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px"><div style="font-weight:700">${headline}</div><a href="#" onclick="changeFulfillment();return false;" style="font-size:13px">изменить</a></div>
+   <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px"><div style="font-weight:700">${headline}</div><a href="#" onclick="changeFulfillment();return false;" style="font-size:13px">изменить</a></div>
    <label>Имя</label><input id="orderName" value="${esc(orderDraft.name)}" oninput="updateDraft('name',this.value)" placeholder="Как к вам обращаться" style="margin-bottom:12px">
    <label>Телефон</label><input id="orderPhone" value="${esc(orderDraft.phone)}" oninput="updateDraft('phone',this.value)" placeholder="+7 ___ ___-__-__" style="margin-bottom:12px">
    ${fulfillment==='delivery'?`<label>Адрес доставки</label><input id="orderAddress" value="${esc(orderDraft.address)}" oninput="updateDraft('address',this.value)" placeholder="Улица, дом, квартира" style="margin-bottom:12px">`:''}
@@ -458,14 +479,20 @@ function viewCheckout(){
  }
 
  const canOrder = fulfillment && !(fulfillment==='pickup' && !filial) && consentChecked;
- return `<h1 style="font-size:30px;margin-bottom:12px">Оформление заказа</h1>
- ${disclaimerPlaque()}
+ const total=cartTotal();
+ const maxRedeem=Math.min(320,Math.round(total*0.3));
+ const discount=redeemPoints?maxRedeem:0;
+ const accrual=Math.round((total-discount)*0.05);
+ return `<h1 style="font-size:30px;margin-bottom:18px">Оформление заказа</h1>
  <div style="display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start">
   <div style="flex:2;min-width:300px">${left}</div>
   <div class="card" style="flex:1;min-width:260px">
    <div style="font-weight:700;margin-bottom:14px">Ваш заказ</div>
    ${lines}
-   <div style="border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;font-weight:700;font-size:17px;margin-bottom:16px"><span>Итого</span><span>${nf(cartTotal())}</span></div>
+   ${maxRedeem>0?`<label style="display:flex;align-items:flex-start;gap:8px;font-weight:400;font-size:13px;cursor:pointer;margin:10px 0"><input type="checkbox" style="width:auto;margin-top:3px" ${redeemPoints?'checked':''} onchange="toggleRedeem()">Списать баллы (доступно ${maxRedeem} ₽ из 320 ₽, до 30% заказа)</label>`:''}
+   ${discount>0?`<div style="display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-bottom:6px"><span>Скидка баллами</span><span>−${nf(discount)}</span></div>`:''}
+   <div style="border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;font-weight:700;font-size:17px;margin-bottom:8px"><span>Итого</span><span>${nf(total-discount)}</span></div>
+   <div style="font-size:12.5px;color:var(--muted);margin-bottom:16px">Начислим ${accrual} бонусных баллов (5% от суммы)</div>
    <button class="btn btn-p" style="width:100%" ${canOrder?'':'disabled'} onclick="placeOrder()">Оформить заказ</button>
   </div>
  </div>`;
@@ -519,7 +546,7 @@ function viewAdmin(){
  const catOptions=categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
  const rows=products.map(p=>{
   if(editingId===p.id){
-   return `<tr><td colspan="6"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;padding:8px 0">
+   return `<tr><td colspan="7"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;padding:8px 0">
     <div style="flex:2;min-width:140px"><label>Название</label><input id="e-name-${p.id}" value="${esc(p.name)}"></div>
     <div style="flex:1;min-width:120px"><label>Категория</label><select id="e-cat-${p.id}">${categories.map(c=>`<option value="${esc(c)}" ${c===p.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></div>
     <div style="flex:1;min-width:90px"><label>Цена</label><input id="e-price-${p.id}" type="number" value="${p.price}"></div>
@@ -532,6 +559,7 @@ function viewAdmin(){
   return `<tr><td style="font-weight:700">${esc(p.name)}</td><td style="color:var(--muted)">${esc(p.cat)}</td><td>${nf(p.price)}</td>
   <td style="text-align:center"><button class="sw" style="background:${p.a.f1?'var(--clay)':'var(--line)'}" onclick="toggleAvail(${p.id},'f1')"><div class="dot" style="${p.a.f1?'right:2px':'left:2px'}"></div></button></td>
   <td style="text-align:center"><button class="sw" style="background:${p.a.f2?'var(--clay)':'var(--line)'}" onclick="toggleAvail(${p.id},'f2')"><div class="dot" style="${p.a.f2?'right:2px':'left:2px'}"></div></button></td>
+  <td style="text-align:center"><button class="sw" style="background:${p.a.f3?'var(--clay)':'var(--line)'}" onclick="toggleAvail(${p.id},'f3')"><div class="dot" style="${p.a.f3?'right:2px':'left:2px'}"></div></button></td>
   <td><div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn btn-o" style="padding:5px 10px;font-size:12px" onclick="startEdit(${p.id})">Изменить</button><button class="btn btn-o" style="padding:5px 10px;font-size:12px" onclick="deleteProduct(${p.id})">Удалить</button></div></td></tr>`;
  }).join('');
  const promoRows=promos.map(p=>{
@@ -559,7 +587,7 @@ function viewAdmin(){
 
  <div class="card" style="margin-bottom:22px">
   <div style="font-weight:700;margin-bottom:12px">Блюда</div>
-  <table><thead><tr><th>Название</th><th>Категория</th><th>Цена</th><th style="text-align:center">Фил. №1</th><th style="text-align:center">Фил. №2</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+  <table><thead><tr><th>Название</th><th>Категория</th><th>Цена</th><th style="text-align:center">Фил. №1</th><th style="text-align:center">Фил. №2</th><th style="text-align:center">Фил. №3</th><th></th></tr></thead><tbody>${rows}</tbody></table>
   <div style="font-weight:700;margin:18px 0 10px">Добавить блюдо</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end">
    <div style="flex:2;min-width:140px"><label>Название</label><input id="newName"></div>
@@ -600,34 +628,23 @@ function renderModal(){
  </div></div>`;
 }
 
-function disclaimerPlaque(){
- return `<div class="disclaimer">Демонстрационная витрина. Цены, адреса и контакты приведены для примера. Корзина и состав пробных заказов сохраняются в этом браузере. Перед заказом уточните состав и наличие аллергенов у кондитера.</div>`;
-}
 function viewContacts(){
- return `<h1 style="font-size:32px;margin-bottom:6px">Контакты</h1>
- <p style="font-size:13px;color:var(--muted);margin-bottom:22px">Демонстрационные данные</p>
- <div class="grid" style="margin-bottom:10px">
-  <div class="card">
-   <div style="font-weight:700;margin-bottom:6px">Филиал №1</div>
-   <div style="font-size:14px;color:var(--muted);margin-bottom:4px">Жилая улица, 8в, 1 этаж, Астрахань</div>
-   <div style="font-size:14px;color:var(--muted);margin-bottom:14px">Ежедневно 08:00–21:00</div>
+ const maps={f1:{gis:'https://2gis.ru/astrakhan/firm/70000001113961966',ya:'https://yandex.ru/maps/?pt=48.090914,46.403137&z=17&l=map'},f2:{gis:'https://2gis.ru/astrakhan/firm/70000001115129423',ya:'https://yandex.ru/maps/?pt=48.07991,46.349017&z=17&l=map'}};
+ const cards=Object.keys(FILIALS).map(f=>{
+  const m=maps[f];
+  return `<div class="card">
+   <div style="font-weight:700;margin-bottom:6px">Филиал ${FILIALS[f].label}</div>
+   <div style="font-size:14px;color:var(--muted);margin-bottom:4px">${esc(FILIALS[f].addr)}, Астрахань</div>
+   <div style="font-size:14px;color:var(--muted);margin-bottom:14px">${esc(FILIALS[f].hours)}</div>
    <div style="font-size:14px;margin-bottom:14px"><a href="tel:+79960942162">+7 996 094-21-62</a></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <a class="btn btn-o" style="font-size:13px;padding:9px 16px" href="https://2gis.ru/astrakhan/firm/70000001113961966" target="_blank" rel="noopener">Открыть карту</a>
-    <a class="btn btn-o" style="font-size:13px;padding:9px 16px" href="https://yandex.ru/maps/?pt=48.090914,46.403137&z=17&l=map" target="_blank" rel="noopener">Построить маршрут</a>
-   </div>
-  </div>
-  <div class="card">
-   <div style="font-weight:700;margin-bottom:6px">Филиал №2</div>
-   <div style="font-size:14px;color:var(--muted);margin-bottom:4px">Улица Софьи Перовской, 111а/3, Астрахань</div>
-   <div style="font-size:14px;color:var(--muted);margin-bottom:14px">Ежедневно 08:00–21:00</div>
-   <div style="font-size:14px;margin-bottom:14px"><a href="tel:+79960942162">+7 996 094-21-62</a></div>
-   <div style="display:flex;gap:8px;flex-wrap:wrap">
-    <a class="btn btn-o" style="font-size:13px;padding:9px 16px" href="https://2gis.ru/astrakhan/firm/70000001115129423" target="_blank" rel="noopener">Открыть карту</a>
-    <a class="btn btn-o" style="font-size:13px;padding:9px 16px" href="https://yandex.ru/maps/?pt=48.07991,46.349017&z=17&l=map" target="_blank" rel="noopener">Построить маршрут</a>
-   </div>
-  </div>
- </div>
+   ${m?`<div style="display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn btn-o" style="font-size:13px;padding:9px 16px" href="${m.gis}" target="_blank" rel="noopener">Открыть карту</a>
+    <a class="btn btn-o" style="font-size:13px;padding:9px 16px" href="${m.ya}" target="_blank" rel="noopener">Построить маршрут</a>
+   </div>`:''}
+  </div>`;
+ }).join('');
+ return `<h1 style="font-size:32px;margin-bottom:22px">Контакты</h1>
+ <div class="grid" style="margin-bottom:10px">${cards}</div>
  <div style="font-weight:700;margin:20px 0 10px">Написать нам</div>
  <div class="msglinks" style="margin-bottom:18px">
   <a href="https://wa.me/79960942162" target="_blank" rel="noopener">WhatsApp</a>
@@ -635,8 +652,7 @@ function viewContacts(){
   <a href="#">VK</a>
   <a href="#">Max</a>
   <a href="https://www.instagram.com/tata.cake.ast" target="_blank" rel="noopener">Instagram</a>
- </div>
- ${disclaimerPlaque()}`;
+ </div>`;
 }
 function renderFooter(){
  return `<footer>
@@ -656,15 +672,41 @@ function renderFooter(){
  </footer>`;
 }
 
+const REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function revealContent(){
+ if(REDUCED || typeof gsap==='undefined') return;
+ const els=document.querySelectorAll('#app .card, #app .catsection');
+ if(!els.length) return;
+ gsap.set(els,{opacity:0,y:14});
+ if(typeof ScrollTrigger!=='undefined'){
+  gsap.registerPlugin(ScrollTrigger);
+  els.forEach((el,i)=>{ gsap.to(el,{opacity:1,y:0,duration:.4,ease:'power2.out',delay:Math.min(i*.03,.3),scrollTrigger:{trigger:el,start:'top 92%',once:true}}); });
+ } else { gsap.to(els,{opacity:1,y:0,duration:.4,stagger:.03,ease:'power2.out'}); }
+}
+function playIntro(){
+ const ov=document.getElementById('introOverlay');
+ if(REDUCED || typeof gsap==='undefined'){ ov.style.display='none'; return; }
+ try{ if(sessionStorage.getItem('tata_intro_seen')==='1'){ ov.style.display='none'; return; } sessionStorage.setItem('tata_intro_seen','1'); }catch(e){}
+ ov.style.display='flex';
+ const tl=gsap.timeline({onComplete:()=>{ ov.style.display='none'; }});
+ tl.to('#il1',{width:120,duration:.35,ease:'power2.out'})
+  .to('#il2',{width:90,duration:.3,ease:'power2.out'},'-=.15')
+  .to('#il3',{width:60,duration:.3,ease:'power2.out'},'-=.15')
+  .to('#ilCherry',{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},'-=.1')
+  .to('#ilLabel',{opacity:1,duration:.35},'-=.1')
+  .to('#introOverlay',{opacity:0,duration:.4,delay:.5});
+}
 function render(){
  renderNav();
  const v={home:viewHome,about:viewAbout,cabinet:viewCabinet,checkout:viewCheckout,admin:viewAdmin,preorder:viewPreorder,privacy:viewPrivacy,oferta:viewOferta,cookiepolicy:viewCookiepolicy,deliverypay:viewDeliverypay,favorites:viewFavorites,contacts:viewContacts}[view] || viewHome;
  document.getElementById('app').innerHTML = v() + renderFooter();
  renderCartBar();
  renderModal();
+ revealContent();
  renderCookie();
 }
 render();
+playIntro();
 </script>
 </body>
 </html>
