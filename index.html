@@ -23,7 +23,7 @@ p{line-height:1.65}
 .introLayer{width:0;height:18px;border-radius:7px;background:var(--cream)}
 .introCherry{width:16px;height:16px;border-radius:999px;background:var(--cream);opacity:0;transform:scale(0)}
 .introLabel{color:var(--cream);font-family:'Comfortaa',sans-serif;font-size:22px;margin-top:22px;opacity:0}
-.icon-btn{width:38px;height:38px;border-radius:999px;border:2px solid var(--clay);color:var(--clay);background:none;display:inline-flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;flex-shrink:0}
+.icon-btn{width:40px;height:40px;border-radius:999px;border:none;color:var(--cream);background:var(--clay);display:inline-flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;flex-shrink:0;box-shadow:0 2px 6px rgba(162,82,51,.3)}
 .heartbtn{background:none;border:none;font-size:20px;color:var(--clay);cursor:pointer;line-height:1;padding:0 2px}
 .disclaimer{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);margin:18px 0}
 .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 100px}
@@ -40,7 +40,7 @@ nav.desktop-nav button.active{background:var(--clay);color:var(--cream)}
 .mobile-nav button,.mobile-nav a{text-align:left;background:none;border:none;padding:13px 2px;font-weight:600;font-size:17px;color:var(--cream);cursor:pointer;text-decoration:none;display:block}
 .hd-right{display:flex;gap:8px;align-items:center;flex-shrink:0}
 .call-btn{padding:10px 16px;border-radius:999px;background:var(--clay);color:var(--cream);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
-.icon-circle{display:none;width:38px;height:38px;border-radius:999px;border:2px solid var(--clay);color:var(--clay);background:none;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex-shrink:0}
+.icon-circle{display:none;width:40px;height:40px;border-radius:999px;border:none;color:var(--cream);background:var(--clay);align-items:center;justify-content:center;font-size:16px;font-weight:700;cursor:pointer;flex-shrink:0;box-shadow:0 2px 6px rgba(162,82,51,.3)}
 @media (max-width:740px){
  nav.desktop-nav{display:none}
  .call-btn{display:none}
@@ -51,8 +51,9 @@ nav.desktop-nav button.active{background:var(--clay);color:var(--cream)}
 .btn{padding:12px 22px;border-radius:999px;border:none;font-weight:700;font-size:14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
 .btn-p{background:var(--clay);color:var(--cream)}
 .btn-o{background:none;border:2px solid var(--clay);color:var(--clay)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 3px rgba(58,35,23,.06)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px}
+@media (min-width:900px){.grid{grid-template-columns:repeat(4,1fr)}}
 input,select{width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--text);font-family:inherit;font-size:14px}
 label{font-weight:600;font-size:12px;display:block;margin-bottom:4px}
 table{width:100%;border-collapse:collapse;font-size:13px}
@@ -71,8 +72,9 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 20px}
 .catscroll{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px;margin-bottom:10px;-webkit-overflow-scrolling:touch;position:sticky;top:60px;background:var(--cream);z-index:3}
 .catchip{flex-shrink:0;padding:10px 18px;border-radius:999px;border:2px solid var(--line);font-weight:600;font-size:13px;background:var(--card);cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--text)}
 .catsection{scroll-margin-top:118px;margin-bottom:34px}
-.plusbtn{width:32px;height:32px;border-radius:999px;border:none;background:var(--clay);color:var(--cream);font-weight:700;font-size:17px;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
-.prodname{font-weight:700;margin-bottom:6px;font-size:15px}
+.plusbtn{width:38px;height:38px;border-radius:999px;border:none;background:var(--clay);color:var(--cream);font-weight:700;font-size:19px;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(162,82,51,.35)}
+.prodname{font-weight:700;margin-bottom:8px;font-size:16.5px;line-height:1.3}
+.prodprice{font-weight:700;font-size:17px}
 .prodcard{cursor:pointer}
 .cartbar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--clay);color:var(--cream);padding:14px 20px calc(14px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:14px;box-shadow:0 -4px 14px rgba(0,0,0,.12)}
 .pickcard{border:2px solid var(--line);border-radius:14px;padding:16px;margin-bottom:10px;cursor:pointer}
@@ -171,7 +173,7 @@ function toggleFavorite(id){ const i=favorites.indexOf(id); if(i>=0) favorites.s
 function isFav(id){ return favorites.includes(id); }
 function closeMenu(){ const m=document.getElementById('mobileNav'); if(m) m.style.display='none'; }
 function toggleMenu(){ const m=document.getElementById('mobileNav'); if(!m) return; m.style.display = (m.style.display==='flex') ? 'none' : 'flex'; }
-function go(v){ view=v; closeMenu(); modalProductId=null; render(); window.scrollTo(0,0); }
+function go(v){ view=v; closeMenu(); modalProductId=null; render(); revealContent(); window.scrollTo(0,0); }
 function scrollToCat(id){ const el=document.getElementById(id); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
 function scrollToPromos(){ scrollToCat('promos'); }
 function addToCart(id){ const l=cart.find(c=>c.id===id); if(l) l.qty++; else cart.push({id,qty:1}); save(); render(); }
@@ -205,6 +207,10 @@ function cancelDelete(){ deleteRequested=false; render(); }
 function confirmDelete(){ deleteRequested='sent'; render(); }
 function sendPreorder(){ preorderSent=true; render(); }
 
+function toggleAdminPassVisibility(){
+ const el=document.getElementById('adminPassInput'); const btn=event.target;
+ if(el.type==='password'){ el.type='text'; btn.textContent='Скрыть'; } else { el.type='password'; btn.textContent='Показать'; }
+}
 function adminLogin(){
  const v=document.getElementById('adminPassInput').value;
  if(v===ADMIN_PASS){ adminAuthed=true; try{sessionStorage.setItem('tata_admin','1');}catch(e){} render(); }
@@ -256,27 +262,34 @@ function renderNav(){
  const items=[['home','Главная'],['about','О нас'],['preorder','Предзаказ'],['contacts','Контакты'],['cabinet','Личный кабинет']];
  document.getElementById('nav').innerHTML=items.map(([v,l])=>`<button class="${view===v?'active':''}" onclick="go('${v}')">${l}</button>`).join('');
  document.getElementById('favIcon').textContent=favorites.length>0?'♥':'♡';
- const sec='font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:rgba(248,239,224,.6);margin:22px 0 8px;font-weight:700';
+ const sec='font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:rgba(248,239,224,.65);margin-bottom:8px;font-weight:700';
+ const blk='background:rgba(0,0,0,.14);border-radius:16px;padding:14px 16px;margin-bottom:14px';
  document.getElementById('mobileNav').innerHTML=`
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:28px">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
    <div style="font-family:'Comfortaa',sans-serif;font-size:28px;color:var(--cream)">Тата</div>
    <button class="btn" style="background:var(--cream);color:var(--clay);padding:9px 18px" onclick="toggleMenu()">Закрыть</button>
   </div>
-  <div style="${sec};margin-top:0">Меню</div>
-  <button onclick="go('home')">Главная</button>
-  <button onclick="go('about')">О нас</button>
-  <button onclick="go('preorder')">Предзаказ десертов</button>
-  <button onclick="go('contacts')">Контакты</button>
-  <button onclick="go('cabinet')">Личный кабинет</button>
-  <button onclick="go('favorites')">Избранное</button>
-  <div style="${sec}">Контакты</div>
-  <a href="tel:+79960942162">+7 996 094-21-62</a>
-  <div style="font-size:13.5px;color:rgba(248,239,224,.8);line-height:1.8;padding:8px 2px 0">Филиал №1 — Жилая ул., 8в<br>Филиал №2 — Софьи Перовской, 111а/3<br>Филиал №3 — ул. Кирова</div>
-  <div style="${sec}">Информация</div>
-  <button onclick="go('privacy')">Политика конфиденциальности</button>
-  <button onclick="go('oferta')">Условия использования</button>
-  <button onclick="go('cookiepolicy')">Политика cookie</button>
-  <button onclick="go('admin')">Панель администратора</button>
+  <div style="${blk}">
+   <div style="${sec}">Меню</div>
+   <button onclick="go('home')">Главная</button>
+   <button onclick="go('about')">О нас</button>
+   <button onclick="go('preorder')">Предзаказ десертов</button>
+   <button onclick="go('contacts')">Контакты</button>
+   <button onclick="go('cabinet')">Личный кабинет</button>
+   <button onclick="go('favorites')">Избранное</button>
+  </div>
+  <div style="${blk}">
+   <div style="${sec}">Контакты</div>
+   <a href="tel:+79960942162">+7 996 094-21-62</a>
+   <div style="font-size:13.5px;color:rgba(248,239,224,.8);line-height:1.8;padding:8px 2px 0">Филиал №1 — Жилая ул., 8в<br>Филиал №2 — Софьи Перовской, 111а/3<br>Филиал №3 — ул. Кирова</div>
+  </div>
+  <div style="${blk};margin-bottom:0">
+   <div style="${sec}">Информация</div>
+   <button onclick="go('privacy')">Политика конфиденциальности</button>
+   <button onclick="go('oferta')">Условия использования</button>
+   <button onclick="go('cookiepolicy')">Политика cookie</button>
+   <button onclick="go('admin')">Панель администратора</button>
+  </div>
  `;
 }
 
@@ -304,15 +317,15 @@ function setFilial(f){ filial=f; render(); window.scrollTo(0,0); }
 const FILIALS={f1:{label:'№1',addr:'Жилая ул., 8в',hours:'Ежедневно 08:00–21:00'},f2:{label:'№2',addr:'Софьи Перовской, 111а/3',hours:'Ежедневно 08:00–21:00'},f3:{label:'№3',addr:'ул. Кирова (точный адрес уточняется)',hours:'Уточняется'}};
 function productCard(p){
  const avail = filial ? p.a[filial] : (p.a.f1 || p.a.f2);
- return `<div class="card prodcard" style="${avail?'':'opacity:.55'}" onclick="openProduct(${p.id})">
-   <div class="ph" role="img" aria-label="Фото: ${esc(p.name)}" style="margin-bottom:12px"></div>
+ return `<div class="card prodcard" style="${avail?'':'opacity:.55'};padding:14px" onclick="openProduct(${p.id})">
+   <div class="ph" role="img" aria-label="Фото: ${esc(p.name)}" style="aspect-ratio:1/1;margin-bottom:14px"></div>
    ${tagBadges(p)}
    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
     <div class="prodname">${esc(p.name)}</div>
     <button class="heartbtn" onclick="event.stopPropagation();toggleFavorite(${p.id})" aria-label="В избранное">${isFav(p.id)?'♥':'♡'}</button>
    </div>
-   ${avail?`<div style="display:flex;justify-content:space-between;align-items:center"><div style="font-weight:700">${nf(p.price)}</div><button class="plusbtn" onclick="event.stopPropagation();addToCart(${p.id})" aria-label="Добавить">+</button></div>`
-       :`<div style="font-weight:700;color:var(--clay);font-size:13px">Временно нет в наличии</div>`}
+   ${avail?`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><div class="prodprice">${nf(p.price)}</div><button class="plusbtn" onclick="event.stopPropagation();addToCart(${p.id})" aria-label="Добавить">+</button></div>`
+       :`<div style="font-weight:700;color:var(--clay);font-size:13px;margin-top:4px">Временно нет в наличии</div>`}
   </div>`;
 }
 
@@ -473,7 +486,7 @@ function viewCheckout(){
     <button class="${paymentMethod==='online'?'btn btn-p':'btn btn-o'}" style="font-size:13px;padding:8px 14px" onclick="setPayment('online')">Онлайн (ЮKassa)</button>
     <button class="${paymentMethod==='cash'?'btn btn-p':'btn btn-o'}" style="font-size:13px;padding:8px 14px" onclick="setPayment('cash')">При получении</button>
    </div>
-   <label style="display:flex;align-items:flex-start;gap:8px;font-weight:400;cursor:pointer"><input type="checkbox" style="width:auto;margin-top:3px" ${consentChecked?'checked':''} onchange="toggleConsent()">Согласен(на) с <a href="#" onclick="go('privacy');return false;">политикой конфиденциальности</a> и <a href="#" onclick="go('oferta');return false;">офертой</a></label>
+   <label style="display:flex;align-items:flex-start;gap:8px;font-weight:400;cursor:pointer"><input type="checkbox" style="width:auto;margin-top:3px;flex-shrink:0" ${consentChecked?'checked':''} onchange="toggleConsent()"><span>Согласен(на) с <a href="#" onclick="go('privacy');return false;">политикой конфиденциальности</a> и <a href="#" onclick="go('oferta');return false;">офертой</a></span></label>
    ${orderError?`<div class="err" style="margin-top:10px">${esc(orderError)}</div>`:''}
   </div>`;
  }
@@ -538,7 +551,8 @@ function viewAdmin(){
  if(!adminAuthed){
   return `<div class="card" style="max-width:340px;margin:40px auto;text-align:center">
    <div style="font-weight:700;margin-bottom:14px">Вход в админ-панель</div>
-   <label>Пароль</label><input id="adminPassInput" type="password" style="margin-bottom:12px">
+   <label>Пароль</label>
+   <div style="display:flex;gap:8px;margin-bottom:12px"><input id="adminPassInput" type="password" style="flex:1"><button type="button" class="btn btn-o" style="font-size:12px;padding:0 14px" onclick="toggleAdminPassVisibility()">Показать</button></div>
    <button class="btn btn-p" style="width:100%" onclick="adminLogin()">Войти</button>
    <div class="err" id="adminErr" style="display:none">Неверный пароль</div>
   </div>`;
@@ -702,10 +716,10 @@ function render(){
  document.getElementById('app').innerHTML = v() + renderFooter();
  renderCartBar();
  renderModal();
- revealContent();
  renderCookie();
 }
 render();
+revealContent();
 playIntro();
 </script>
 </body>
