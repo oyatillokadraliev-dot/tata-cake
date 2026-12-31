@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@700&family=Playfair+Display:wght@700&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--clay:#A25233;--cream:#F8EFE0;--card:#FBF5EA;--line:#EFDCC4;--text:#3A2317;--muted:#6b4a36;color-scheme:light}
+:root{--clay:#A25233;--cream:#FFFFFF;--card:#FFFFFF;--line:#ECECEC;--text:#1C1C1C;--muted:#767676;color-scheme:light}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;font-family:'Nunito Sans',sans-serif;background:var(--cream);color:var(--text);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -18,11 +18,6 @@ h2,.brand{font-family:'Comfortaa',sans-serif}
 h1{font-family:'Playfair Display',serif;font-weight:700;letter-spacing:-.01em;line-height:1.1}
 h2{letter-spacing:-.005em}
 p{line-height:1.65}
-#introOverlay{position:fixed;inset:0;z-index:999;background:var(--clay);display:flex;align-items:center;justify-content:center;flex-direction:column}
-.introCake{display:flex;flex-direction:column;align-items:center;gap:4px}
-.introLayer{width:0;height:18px;border-radius:7px;background:var(--cream)}
-.introCherry{width:16px;height:16px;border-radius:999px;background:var(--cream);opacity:0;transform:scale(0)}
-.introLabel{color:var(--cream);font-family:'Comfortaa',sans-serif;font-size:22px;margin-top:22px;opacity:0}
 .icon-btn{width:40px;height:40px;border-radius:999px;border:none;color:var(--cream);background:var(--clay);display:inline-flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;flex-shrink:0;box-shadow:0 2px 6px rgba(162,82,51,.3)}
 .heartbtn{background:none;border:none;font-size:20px;color:var(--clay);cursor:pointer;line-height:1;padding:0 2px}
 .disclaimer{background:var(--card);border:1px dashed var(--muted);border-radius:12px;padding:14px;font-size:13px;color:var(--muted);margin:18px 0}
@@ -73,6 +68,8 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 20px}
 .catchip{flex-shrink:0;padding:10px 18px;border-radius:999px;border:2px solid var(--line);font-weight:600;font-size:13px;background:var(--card);cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--text)}
 .catsection{scroll-margin-top:118px;margin-bottom:34px}
 .plusbtn{width:38px;height:38px;border-radius:999px;border:none;background:var(--clay);color:var(--cream);font-weight:700;font-size:19px;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(162,82,51,.35)}
+.pricepill{background:#F2F0ED;border:none;border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;cursor:pointer;color:var(--text);display:inline-flex;align-items:center;gap:6px}
+.prodcard .ph{aspect-ratio:1/1;border-radius:14px}
 .prodname{font-weight:700;margin-bottom:8px;font-size:16.5px;line-height:1.3}
 .prodprice{font-weight:700;font-size:17px}
 .prodcard{cursor:pointer}
@@ -86,15 +83,6 @@ footer{border-top:1px solid var(--line);margin-top:30px;padding:30px 0 20px}
 </style>
 </head>
 <body>
-<div id="introOverlay" style="display:none">
- <div class="introCake">
-  <div class="introCherry" id="ilCherry"></div>
-  <div class="introLayer" id="il3"></div>
-  <div class="introLayer" id="il2"></div>
-  <div class="introLayer" id="il1"></div>
- </div>
- <div class="introLabel" id="ilLabel">Тата</div>
-</div>
 <header>
 <div class="hd">
  <div class="hd-left">
@@ -146,7 +134,7 @@ try{ adminAuthed = sessionStorage.getItem('tata_admin')==='1'; }catch(e){}
 try{ cookieDismissed = localStorage.getItem('tata_cookie_ok')==='1'; }catch(e){}
 try{ favorites=JSON.parse(localStorage.getItem('tata_favorites')||'[]'); }catch(e){}
 const TAG_OPTIONS=['Новинка','Хит продаж','Без сахара'];
-const PRODUCTS_VERSION='4';
+const PRODUCTS_VERSION='5';
 const CAT_DESC={
  'Пирожные и десерты':'Авторское пирожное ручной работы.',
  'Тарталетки и тарты':'Песочная тарталетка или тарт со свежими ягодами.',
@@ -155,7 +143,23 @@ const CAT_DESC={
  'Чизкейки':'Нежный чизкейк, в том числе баскский Сан-Себастьян.',
  'Эклеры':'Заварной эклер с нежной начинкой.',
  'Печенье':'Песочное печенье домашней выпечки.',
- 'Торты':'Торт ручной работы на заказ.'
+ 'Торты':'Торт ручной работы на заказ.',
+ 'Хлеб':'Свежий хлеб собственной выпечки.',
+ 'Пироги и чуду':'Сытный пирог или чуду с начинкой.',
+ 'Несладкая выпечка':'Несладкая выпечка к перекусу.',
+ 'Сладкая выпечка':'Сладкая выпечка к чаю.',
+ 'Пирожки':'Жареный или печёный пирожок с начинкой.',
+ 'Курзе, пельмени и манты':'Домашние курзе, пельмени, манты или хинкали.',
+ 'Вареники':'Вареники с начинкой на выбор.',
+ 'Мясные полуфабрикаты':'Мясной полуфабрикат для быстрого приготовления.',
+ 'Фаршированные блюда':'Фаршированное блюдо домашнего приготовления.',
+ 'Блины и сырники':'Блины или сырники с начинкой.',
+ 'Тесто и хинкал':'Тесто и хинкал для домашней готовки.',
+ 'Кофе':'Классический кофе на основе эспрессо.',
+ 'Авторские напитки':'Сезонный или авторский кофейный напиток.',
+ 'Чай и какао':'Чай, какао или горячий шоколад.',
+ 'Холодные напитки':'Освежающий холодный кофейный напиток.',
+ 'Напитки':'Безалкогольный напиток в ассортименте.'
 };
 const RAW_PRODUCTS=[['Кейк попс',130,'Пирожные и десерты'],['Пирожное Буше',150,'Пирожные и десерты'],['Сендвич Брауни',250,'Пирожные и десерты'],['Трайфл средний',450,'Пирожные и десерты'],['Трайфл «Фрамбини»',490,'Пирожные и десерты'],['Трайфл «Дубай»',390,'Пирожные и десерты'],['Трайфл банан-карамель',280,'Пирожные и десерты'],['Трайфл вишня-шоколад',280,'Пирожные и десерты'],['Десерт бразильский «Облако»',390,'Пирожные и десерты'],['Моти кейк в ассортименте',390,'Пирожные и десерты'],['Меренговый рулет порционный',350,'Пирожные и десерты'],['Милка средний',450,'Пирожные и десерты'],['Пинчер средний',350,'Пирожные и десерты'],
 ['Тарталетка лимонная',280,'Тарталетки и тарты'],['Тарталетка черника',280,'Тарталетки и тарты'],['Тарталетка малина',280,'Тарталетки и тарты'],['Малиновый тарт',280,'Тарталетки и тарты'],['Профитроли',350,'Тарталетки и тарты'],
@@ -166,7 +170,23 @@ const RAW_PRODUCTS=[['Кейк попс',130,'Пирожные и десерты
 ['Эклер заварной ванильный',120,'Эклеры'],['Эклер заварной фисташка',150,'Эклеры'],['Эклер заварной малина',120,'Эклеры'],['Эклер заварной шоколадный',120,'Эклеры'],['Эклер «Сникерс»',150,'Эклеры'],
 ['Клубника в шоколаде',350,'Пирожные и десерты'],
 ['Песочные трубочки с абрикосом',250,'Печенье'],['Песочные трубочки с лимоном',250,'Печенье'],['Песочные трубочки с вишней',250,'Печенье'],['Песочные трубочки с орехом',250,'Печенье'],['Орешки с варёной сгущёнкой',250,'Печенье'],['Пахлава с грецким орехом',250,'Печенье'],
-['Заварной',1690,'Торты'],['Сникерс',1390,'Торты'],['Блинный',1590,'Торты'],['Баунти',1490,'Торты'],['Тропики (манго-маракуйя)',1490,'Торты'],['Банан-карамель',1390,'Торты'],['Малина-шоколад',1390,'Торты'],['Черничный',1390,'Торты'],['Пинчер',990,'Торты'],['Сливочная вишня',1390,'Торты'],['Фрамбини',1590,'Торты'],['Медовик классический',990,'Торты'],['Медовик шоколадный',990,'Торты'],['Медовик карамельный',990,'Торты'],['Вишня в шоколаде',1390,'Торты'],['Клубничный',1390,'Торты'],['Молочная девочка с малиновой прослойкой',1290,'Торты'],['Милка',1290,'Торты'],['Шоколадная бомба',1590,'Торты'],['Бенто-торт',890,'Торты'],['Карамельный пирог',990,'Торты'],['Манго-клубника',1300,'Торты'],['Меренговый рулет',990,'Торты']];
+['Заварной',1690,'Торты'],['Сникерс',1390,'Торты'],['Блинный',1590,'Торты'],['Баунти',1490,'Торты'],['Тропики (манго-маракуйя)',1490,'Торты'],['Банан-карамель',1390,'Торты'],['Малина-шоколад',1390,'Торты'],['Черничный',1390,'Торты'],['Пинчер',990,'Торты'],['Сливочная вишня',1390,'Торты'],['Фрамбини',1590,'Торты'],['Медовик классический',990,'Торты'],['Медовик шоколадный',990,'Торты'],['Медовик карамельный',990,'Торты'],['Вишня в шоколаде',1390,'Торты'],['Клубничный',1390,'Торты'],['Молочная девочка с малиновой прослойкой',1290,'Торты'],['Милка',1290,'Торты'],['Шоколадная бомба',1590,'Торты'],['Бенто-торт',890,'Торты'],['Карамельный пирог',990,'Торты'],['Манго-клубника',1300,'Торты'],['Меренговый рулет',990,'Торты'],
+['Хлеб «Кирпичик»',55,'Хлеб'],['Хлеб «Кирпичик» мини',40,'Хлеб'],['Батон молочный',50,'Хлеб'],['Хлеб бородинский',55,'Хлеб'],['Багет французский',55,'Хлеб'],['Хлеб серый',45,'Хлеб'],['Хлеб чесночный',55,'Хлеб'],['Хлеб ржаной чесночный',65,'Хлеб'],
+['Даргинское чуду с мясом',430,'Пироги и чуду'],['Даргинское чуду с курицей',430,'Пироги и чуду'],['Осетинский пирог с мясом',380,'Пироги и чуду'],['Осетинский пирог с сыром',350,'Пироги и чуду'],['Осетинский пирог с картофелем',310,'Пироги и чуду'],['Пирог с мясом и капустой',460,'Пироги и чуду'],['Пирог с курицей и капустой',440,'Пироги и чуду'],['Ботлихский пирог',560,'Пироги и чуду'],['Ботлихский пирог, половинка',280,'Пироги и чуду'],['Пирог с творогом',400,'Пироги и чуду'],['Пирог с творогом и сгущёнкой',400,'Пироги и чуду'],['Пирог с творогом и вишней',400,'Пироги и чуду'],['Пирог с яблоком и вишней',400,'Пироги и чуду'],['Пирог с яблоком и смородиной',400,'Пироги и чуду'],['Пирог с яблоком и малиной',400,'Пироги и чуду'],['Пирог с абрикосом и орехом',400,'Пироги и чуду'],['Пирог с лимоном и орехом',400,'Пироги и чуду'],
+['Самса с курицей',120,'Несладкая выпечка'],['Самса с сыром',110,'Несладкая выпечка'],['Ашлама',100,'Несладкая выпечка'],['Курник',100,'Несладкая выпечка'],['Пиде',280,'Несладкая выпечка'],['Жульен',110,'Несладкая выпечка'],['Хачапури по-аджарски',170,'Несладкая выпечка'],['Киш с курицей',110,'Несладкая выпечка'],['Киш с ветчиной',120,'Несладкая выпечка'],['Сосиска в тесте',80,'Несладкая выпечка'],['Сосиска заливная',110,'Несладкая выпечка'],['Хот-дог',200,'Несладкая выпечка'],['Сэндвич с ветчиной',220,'Несладкая выпечка'],['Пицца с курицей',130,'Несладкая выпечка'],['Пицца с сосиской',130,'Несладкая выпечка'],['Пицца «Маргарита»',130,'Несладкая выпечка'],
+['Булочка со сгущёнкой и орехом',70,'Сладкая выпечка'],['Булочка с лимоном и орехом',60,'Сладкая выпечка'],['Ватрушка с творогом',75,'Сладкая выпечка'],['Плюшка с сахаром',60,'Сладкая выпечка'],['Плюшка с малиной',60,'Сладкая выпечка'],['Плюшка с лимоном',60,'Сладкая выпечка'],['Плюшка со смородиной',60,'Сладкая выпечка'],['Булочка с творогом и малиной',60,'Сладкая выпечка'],['Булочка с маком',60,'Сладкая выпечка'],['Булочка «Яблоко-вишня»',60,'Сладкая выпечка'],['Колечко с маком',60,'Сладкая выпечка'],
+['Пирожок с картофелем',60,'Пирожки'],['Пирожок с капустой',60,'Пирожки'],['Пирожок с яйцом и луком',60,'Пирожки'],['Пирожок с мясом и капустой',65,'Пирожки'],
+['Курзе с говядиной',370,'Курзе, пельмени и манты'],['Курзе с курицей',360,'Курзе, пельмени и манты'],['Курзе «Нежные»',380,'Курзе, пельмени и манты'],['Курзе цветные «Детские» с курицей',380,'Курзе, пельмени и манты'],['Курзе со шпинатом и творогом',360,'Курзе, пельмени и манты'],['Пельмени с говядиной',370,'Курзе, пельмени и манты'],['Пельмени цветные «Детские» с курицей',380,'Курзе, пельмени и манты'],['Хинкали с говядиной',390,'Курзе, пельмени и манты'],['Манты с говядиной и тыквой',390,'Курзе, пельмени и манты'],['Манты с говядиной и картофелем',380,'Курзе, пельмени и манты'],['Открытые манты с овощами',390,'Курзе, пельмени и манты'],
+['Вареники с картофелем',250,'Вареники'],['Вареники с картофелем и сыром',300,'Вареники'],['Вареники с картофелем и шампиньонами',300,'Вареники'],['Вареники со сладким творогом',250,'Вареники'],['Вареники с творогом и зелёным луком',250,'Вареники'],
+['Фрикадельки куриные',390,'Мясные полуфабрикаты'],['Фрикадельки говяжьи',430,'Мясные полуфабрикаты'],['Тефтели куриные',370,'Мясные полуфабрикаты'],['Тефтели говяжьи',400,'Мясные полуфабрикаты'],['Котлеты куриные',380,'Мясные полуфабрикаты'],['Котлеты говяжьи',430,'Мясные полуфабрикаты'],['Котлеты куриные с кабачком и морковью',370,'Мясные полуфабрикаты'],['Котлеты по-киевски',430,'Мясные полуфабрикаты'],['Котлеты «Детские»',370,'Мясные полуфабрикаты'],['Люля-кебаб из говядины',495,'Мясные полуфабрикаты'],['Люля-кебаб из курицы',470,'Мясные полуфабрикаты'],['Наггетсы куриные',420,'Мясные полуфабрикаты'],['Стрипсы куриные',420,'Мясные полуфабрикаты'],['Куриные гнёзда с грибами и сыром',430,'Мясные полуфабрикаты'],['Курица по-арабски',590,'Мясные полуфабрикаты'],['Чебуреки с говядиной',360,'Мясные полуфабрикаты'],
+['Долма с говядиной',430,'Фаршированные блюда'],['Голубцы с говядиной',390,'Фаршированные блюда'],['Ленивые голубцы',390,'Фаршированные блюда'],['Перец фаршированный',400,'Фаршированные блюда'],['Перец фаршированный под сырной шапочкой',410,'Фаршированные блюда'],
+['Блины с мясом',350,'Блины и сырники'],['Блины с творогом',330,'Блины и сырники'],['Блины с ветчиной из индейки и сыром',350,'Блины и сырники'],['Блины с творогом и вишнёвым джемом',330,'Блины и сырники'],['Сырники классические',350,'Блины и сырники'],['Сырники с маком',350,'Блины и сырники'],['Сырники с варёной сгущёнкой',350,'Блины и сырники'],
+['Тесто дрожжевое, 1 кг',180,'Тесто и хинкал'],['Хинкал аварский',180,'Тесто и хинкал'],['Хинкал слоёный',180,'Тесто и хинкал'],['Хинкал слоёный с ореховой травой',180,'Тесто и хинкал'],['Галушки',180,'Тесто и хинкал'],
+['Латте',250,'Кофе'],['Капучино 250 мл',195,'Кофе'],['Капучино 350 мл',250,'Кофе'],['Американо',150,'Кофе'],['Эспрессо',150,'Кофе'],['Флэт Уайт',225,'Кофе'],['Раф классический',280,'Кофе'],['Раф урбеч',310,'Кофе'],
+['Раф «Синнабон»',300,'Авторские напитки'],['Эспрессо-глинтвейн',290,'Авторские напитки'],['Тыквенный латте',290,'Авторские напитки'],['Латте «Малина-шоколад»',290,'Авторские напитки'],['Латте «Киндер»',290,'Авторские напитки'],['Латте «Рафаэлло»',290,'Авторские напитки'],['Раф «Медовик»',290,'Авторские напитки'],['Раф «Халва»',290,'Авторские напитки'],['Облепиховое облако',0,'Авторские напитки'],
+['Чай в ассортименте',70,'Чай и какао'],['Горячий шоколад 250 мл',150,'Чай и какао'],['Горячий шоколад 350 мл',200,'Чай и какао'],['Какао 350 мл',250,'Чай и какао'],
+['Айс-латте',250,'Холодные напитки'],['Айс-кофе с урбечом',310,'Холодные напитки'],['Бамбл гранат',290,'Холодные напитки'],['Бамбл апельсин',280,'Холодные напитки'],['Лимонад в ассортименте',250,'Холодные напитки'],['Молочный коктейль клубничный',250,'Холодные напитки'],['Молочный коктейль ванильный',250,'Холодные напитки'],['Молочный коктейль шоколадный',250,'Холодные напитки'],
+['Kinza',110,'Напитки'],['Сок детский 0,2 л',40,'Напитки'],['Adrenaline Rush',130,'Напитки'],['Mountain Dew',80,'Напитки'],['Lit Energy в ассортименте',100,'Напитки'],['Coca-Cola 0,33 л',80,'Напитки'],['Fanta',80,'Напитки'],['Pepsi',80,'Напитки'],['Rich чай',85,'Напитки'],['Мохито «Очаково»',80,'Напитки'],['Кубай негазированная 0,5 л',40,'Напитки'],['Кубай газированная 0,5 л',40,'Напитки'],['Sprite',80,'Напитки'],['Mirinda',80,'Напитки'],['Добрый Кола 0,5 л',70,'Напитки'],['Gorilla манго',100,'Напитки'],['Pulpy',77,'Напитки'],['Добрый Кола 0,33 л',80,'Напитки'],['Drive',80,'Напитки'],['Cold Brew K2',280,'Напитки']];
 const HIT_SET=new Set(['Медовик классический','Сникерс','Трайфл «Фрамбини»','Чизкейк «Дубай»','Бенто-торт']);
 const NEW_SET=new Set(['Сан-Себастьян фисташка','Моти кейк в ассортименте','Корпусный попкорн','Клубника в шоколаде','Тропики (манго-маракуйя)']);
 let storedVer=null; try{ storedVer=localStorage.getItem('tata_products_v'); }catch(e){}
@@ -295,6 +315,7 @@ function renderNav(){
    <button onclick="go('cabinet')">Личный кабинет</button>
    <button onclick="go('favorites')">Избранное</button>
    <button onclick="go('reviews')">Оставить отзыв</button>
+   <button onclick="go('vacancies')">Вакансии</button>
   </div>
   <div style="${blk}">
    <div style="${sec}">Контакты</div>
@@ -335,15 +356,16 @@ function setFilial(f){ filial=f; render(); window.scrollTo(0,0); }
 const FILIALS={f1:{label:'№1',addr:'Жилая ул., 8в',hours:'Ежедневно 08:00–21:00'},f2:{label:'№2',addr:'Софьи Перовской, 111а/3',hours:'Ежедневно 08:00–21:00'},f3:{label:'№3',addr:'ул. Кирова (точный адрес уточняется)',hours:'Уточняется'}};
 function productCard(p){
  const avail = filial ? p.a[filial] : (p.a.f1 || p.a.f2);
- return `<div class="card prodcard" style="${avail?'':'opacity:.55'};padding:14px" onclick="openProduct(${p.id})">
-   <div class="ph" role="img" aria-label="Фото: ${esc(p.name)}" style="aspect-ratio:1/1;margin-bottom:14px"></div>
-   ${tagBadges(p)}
-   <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
-    <div class="prodname">${esc(p.name)}</div>
-    <button class="heartbtn" onclick="event.stopPropagation();toggleFavorite(${p.id})" aria-label="В избранное">${isFav(p.id)?'♥':'♡'}</button>
+ return `<div class="card prodcard" style="${avail?'':'opacity:.55'};padding:10px;box-shadow:none;border:1px solid var(--line)" onclick="openProduct(${p.id})">
+   <div style="position:relative">
+    <div class="ph" role="img" aria-label="Фото: ${esc(p.name)}" style="margin-bottom:10px"></div>
+    <button class="heartbtn" onclick="event.stopPropagation();toggleFavorite(${p.id})" aria-label="В избранное" style="position:absolute;top:6px;right:6px">${isFav(p.id)?'♥':'♡'}</button>
    </div>
-   ${avail?`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><div class="prodprice">${nf(p.price)}</div><button class="plusbtn" onclick="event.stopPropagation();addToCart(${p.id})" aria-label="Добавить">+</button></div>`
-       :`<div style="font-weight:700;color:var(--clay);font-size:13px;margin-top:4px">Временно нет в наличии</div>`}
+   ${tagBadges(p)}
+   <div class="prodname">${esc(p.name)}</div>
+   ${p.price?(avail?`<button class="pricepill" onclick="event.stopPropagation();addToCart(${p.id})">${nf(p.price)} +</button>`
+       :`<div style="font-weight:700;color:var(--clay);font-size:13px;margin-top:4px">Временно нет в наличии</div>`)
+     :`<div style="font-weight:700;color:var(--muted);font-size:13px;margin-top:4px">Цена уточняется</div>`}
   </div>`;
 }
 
@@ -440,6 +462,19 @@ function viewReviews(){
 }
 function viewFavorites(){
  return `<h1 style="font-size:32px;margin-bottom:18px">Избранное</h1>${favoritesBlock()}`;
+}
+function viewVacancies(){
+ return `<h1 style="font-size:32px;margin-bottom:14px">Вакансии</h1>
+ <div class="card" style="max-width:560px">
+  <p style="font-size:15px;line-height:1.7;margin:0 0 16px">Мы растём и всегда рады талантливым людям в команду «Тата»! Если вы любите готовить, печь или просто хотите работать в дружной команде кондитерской — напишите нам. Расскажите о себе, и мы обсудим, какая роль подойдёт именно вам.</p>
+  <div style="font-weight:700;margin-bottom:10px">Как с нами связаться</div>
+  <div class="msglinks">
+   <a href="tel:+79960942162">Телефон</a>
+   <a href="https://wa.me/79960942162" target="_blank" rel="noopener">WhatsApp</a>
+   <a href="https://t.me/+79960942162" target="_blank" rel="noopener">Telegram</a>
+   <a href="https://www.instagram.com/tata.cake.ast" target="_blank" rel="noopener">Instagram</a>
+  </div>
+ </div>`;
 }
 function viewAbout(){
  return `<h1 style="font-size:30px">О нас</h1>
@@ -724,6 +759,7 @@ function renderFooter(){
    <a href="#" onclick="go('about');return false;">О нас</a>
    <a href="#" onclick="go('preorder');return false;">Предзаказ десертов</a>
    <a href="#" onclick="go('reviews');return false;">Оставить отзыв</a>
+   <a href="#" onclick="go('vacancies');return false;">Вакансии</a>
    <a href="#" onclick="go('contacts');return false;">Контакты</a>
    <a href="#" onclick="go('deliverypay');return false;">Доставка и оплата</a>
    <a href="#" onclick="go('privacy');return false;">Политика конфиденциальности</a>
@@ -746,22 +782,9 @@ function revealContent(){
   els.forEach((el,i)=>{ gsap.to(el,{opacity:1,y:0,duration:.4,ease:'power2.out',delay:Math.min(i*.03,.3),scrollTrigger:{trigger:el,start:'top 92%',once:true}}); });
  } else { gsap.to(els,{opacity:1,y:0,duration:.4,stagger:.03,ease:'power2.out'}); }
 }
-function playIntro(){
- const ov=document.getElementById('introOverlay');
- if(REDUCED || typeof gsap==='undefined'){ ov.style.display='none'; return; }
- try{ if(sessionStorage.getItem('tata_intro_seen')==='1'){ ov.style.display='none'; return; } sessionStorage.setItem('tata_intro_seen','1'); }catch(e){}
- ov.style.display='flex';
- const tl=gsap.timeline({onComplete:()=>{ ov.style.display='none'; }});
- tl.to('#il1',{width:120,duration:.35,ease:'power2.out'})
-  .to('#il2',{width:90,duration:.3,ease:'power2.out'},'-=.15')
-  .to('#il3',{width:60,duration:.3,ease:'power2.out'},'-=.15')
-  .to('#ilCherry',{opacity:1,scale:1,duration:.3,ease:'back.out(2)'},'-=.1')
-  .to('#ilLabel',{opacity:1,duration:.35},'-=.1')
-  .to('#introOverlay',{opacity:0,duration:.4,delay:.5});
-}
 function render(){
  renderNav();
- const v={home:viewHome,about:viewAbout,cabinet:viewCabinet,checkout:viewCheckout,admin:viewAdmin,preorder:viewPreorder,privacy:viewPrivacy,oferta:viewOferta,cookiepolicy:viewCookiepolicy,deliverypay:viewDeliverypay,favorites:viewFavorites,contacts:viewContacts,reviews:viewReviews}[view] || viewHome;
+ const v={home:viewHome,about:viewAbout,cabinet:viewCabinet,checkout:viewCheckout,admin:viewAdmin,preorder:viewPreorder,privacy:viewPrivacy,oferta:viewOferta,cookiepolicy:viewCookiepolicy,deliverypay:viewDeliverypay,favorites:viewFavorites,contacts:viewContacts,reviews:viewReviews,vacancies:viewVacancies}[view] || viewHome;
  document.getElementById('app').innerHTML = v() + renderFooter();
  renderCartBar();
  renderModal();
@@ -769,7 +792,6 @@ function render(){
 }
 render();
 revealContent();
-playIntro();
 </script>
 </body>
 </html>
