@@ -372,16 +372,18 @@ function setFilial(f){ filial=f; render(); window.scrollTo(0,0); }
 const FILIALS={f1:{label:'№1',addr:'Жилая ул., 8в',hours:'Ежедневно 08:00–21:00'},f2:{label:'№2',addr:'Софьи Перовской, 111а/3',hours:'Ежедневно 08:00–21:00'},f3:{label:'№3',addr:'ул. Кирова (точный адрес уточняется)',hours:'Уточняется'}};
 function productCard(p){
  const avail = filial ? p.a[filial] : (p.a.f1 || p.a.f2);
- return `<div class="card prodcard" style="${avail?'':'opacity:.55'};padding:10px;box-shadow:none;border:1px solid var(--line)" onclick="openProduct(${p.id})">
+ return `<div class="card prodcard" style="${avail?'':'opacity:.55'};padding:0;border:none;overflow:hidden" onclick="openProduct(${p.id})">
    <div style="position:relative">
-    <div class="ph" role="img" aria-label="Фото: ${esc(p.name)}" style="margin-bottom:10px"></div>
-    <button class="heartbtn" onclick="event.stopPropagation();toggleFavorite(${p.id})" aria-label="В избранное" style="position:absolute;top:6px;right:6px">${isFav(p.id)?'♥':'♡'}</button>
+    <div class="ph" role="img" aria-label="Фото: ${esc(p.name)}" style="margin:0;border-radius:16px 16px 0 0"></div>
+    <button class="heartbtn" onclick="event.stopPropagation();toggleFavorite(${p.id})" aria-label="В избранное" style="position:absolute;top:8px;right:8px">${isFav(p.id)?'♥':'♡'}</button>
    </div>
+   <div style="padding:12px">
    ${tagBadges(p)}
    <div class="prodname">${esc(p.name)}</div>
    ${p.price?(avail?`<button class="pricepill" onclick="event.stopPropagation();addToCart(${p.id})">${nf(p.price)} +</button>`
        :`<div style="font-weight:700;color:var(--clay);font-size:13px;margin-top:4px">Временно нет в наличии</div>`)
      :`<div style="font-weight:700;color:var(--muted);font-size:13px;margin-top:4px">Цена уточняется</div>`}
+   </div>
   </div>`;
 }
 
